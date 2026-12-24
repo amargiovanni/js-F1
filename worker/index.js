@@ -1,17 +1,19 @@
 // API di Giro di Monaco: fantasmi, sfida del giorno, leghe. Nessun nome scritto da chi gioca, nessun IP salvato.
 // Si nega tutto per difetto: si scrive solo con un identificativo, dalla stessa origine, e solo sulla propria riga.
 import { DAILY_ATTEMPTS, dailyCorner, gameDay, isoWeek, pilotName, streak } from '../public/js/logic.js';
+import { cleanup, ghostLimit } from './cleanup.js';
 
 const MAX_BODY = 80_000,
   // tetti che tengono il database piccolo anche sotto abuso
   MAX_GHOSTS = { player: 5, total: 5000 },
   MAX_LEAGUES = 5000,
-  DAY = 864e5,
-  KEEP = { daily: 30, ghosts: 90, leagues: 90 },
   LAP = [65_000, 300_000],
   CORNER = [3_000, 60_000],
   CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   ID = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+const HOUR = 36e5;
+let cleaned = 0;
 
 class Fail extends Error {
   constructor(status, message) {
@@ -95,7 +97,7 @@ async function api(req, env, url) {
     return json({ id, name: pilotName(me) }, 201);
   }
   if ((m = route.match(/^\/ghost\/([A-Za-z0-9]{12})$/)) && req.method === 'GET') {
-    const row = await env.DB.prepare('SELECT player, time_ms, data FROM ghosts WHERE id = ?1').bind(m[1]).first();
+    const row = await env.DB.prepare('SELECT player, time_ms, data FROM ghosts WHERE id = ?1 AND created >= ?2').bind(m[1], ghostLimit()).first();
     if (!row) throw new Fail(404, 'fantasma scaduto o inesistente');
     return json({ name: pilotName(row.player), time: row.time_ms, data: JSON.parse(row.data) });
   }
@@ -149,9 +151,17 @@ async function api(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
+    if (Date.now() - cleaned > HOUR) {
+      cleaned = Date.now();
+      const job = cleanup(env).catch((e) => {
+        cleaned = 0; // si riprova alla prossima richiesta
+        console.error('pulizia', e.name);
+      });
+      ctx?.waitUntil(job);
+    }
     try {
       return await api(req, env, url);
     } catch (e) {
@@ -159,15 +169,5 @@ export default {
       console.error('api', e.name); // mai dati di chi gioca nei log
       return json({ error: 'errore interno' }, 500);
     }
-  },
-  /** Ogni notte: cancella ciò che ha superato il tempo di conservazione. */
-  async scheduled(_event, env) {
-    const before = (days) => Date.now() - days * DAY;
-    await env.DB.batch([
-      env.DB.prepare('DELETE FROM daily WHERE day < ?1').bind(gameDay(new Date(before(KEEP.daily)))),
-      env.DB.prepare('DELETE FROM ghosts WHERE created < ?1').bind(before(KEEP.ghosts)),
-      env.DB.prepare('DELETE FROM league_times WHERE updated < ?1').bind(before(KEEP.leagues)),
-      env.DB.prepare('DELETE FROM leagues WHERE created < ?1 AND code NOT IN (SELECT code FROM league_times)').bind(before(KEEP.leagues)),
-    ]);
   },
 };

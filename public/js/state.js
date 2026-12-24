@@ -2,6 +2,9 @@
 import { Sound } from './audio.js';
 
 /** Elemento della pagina per id. @type {(id: string) => any} */
+// sul sito pubblico si gioca solo in HTTPS, anche arrivando da un link http
+if (location.protocol === 'http:' && location.hostname === 'monaco.margio.uk') location.replace('https:' + location.href.slice(5));
+
 export const $ = (i) => document.getElementById(i);
 /** @type {(x: number, a: number, b: number) => number} */
 export const cl = (x, a, b) => (x < a ? a : x > b ? b : x);

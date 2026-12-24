@@ -50,5 +50,10 @@ Cancelli di mandato: il repository non ne dichiara; non eseguiti. CI e verifica 
 ## CI (PR #2, commit `79c04bb`)
 13 job su 13 passati. `geometria` è stato rilanciato due volte: il mirror apt di Ubuntu scaricava 22 MB in oltre 14 minuti e il job finiva fuori tempo prima di avviare la prova. Nessuna soglia modificata.
 
+## Pubblicazione
+PR #2 unita in `main` (`fee38bd`) con 13 job su 13; versione 1.0.0 pubblicata su `monaco.margio.uk` il 2026-12-24. D1 di produzione creato in giurisdizione UE, migrazione applicata (4 tabelle, 4 indici).
+- Verificato sul sito: 200, header di sicurezza, 401 senza identificativo, 403 da altra origine, sorgente del Worker 404, gara avviata in Chromium senza errori, solo `monaco.margio.uk` contattato.
+- Emerso: cron rifiutato (limite di 5 per account, codice 10072) e `http` senza passaggio a `https`. Corretti nella 1.0.1.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.

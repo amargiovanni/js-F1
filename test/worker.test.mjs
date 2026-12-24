@@ -117,7 +117,13 @@ test('scadenza dei dati: la pulizia toglie il vecchio e tiene il recente', async
   env.DB.exec(
     "INSERT INTO ghosts VALUES ('oldoldoldold','x',80000,'[]',0); INSERT INTO daily VALUES ('2020-01-01','x',1,0,NULL); INSERT INTO leagues VALUES ('OLDOLDOLD2',0); INSERT INTO league_times VALUES ('OLDOLDOLD2','2020-W01','x',80000,0)",
   );
-  await worker.scheduled({}, env);
+  assert.equal((await call('GET', '/api/ghost/oldoldoldold')).status, 404, 'scaduto vuol dire non più leggibile');
+  // un'istanza appena nata pulisce alla prima richiesta, senza cron
+  const fresh = (await import('../worker/index.js?nuova')).default,
+    jobs = [];
+  await fresh.fetch(new Request(ORIGIN + '/api/nulla'), env, { waitUntil: (j) => jobs.push(j) });
+  await Promise.all(jobs);
+  assert.equal(jobs.length, 1);
   assert.deepEqual(
     ['ghosts', 'daily', 'leagues', 'league_times'].map((t) => env.DB.all(`SELECT * FROM ${t}`).length),
     [1, 1, 0, 0],

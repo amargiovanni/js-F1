@@ -11,3 +11,5 @@
 | Impostazioni e record locali | `localStorage` | funzionamento del gioco | — (restano sul dispositivo) | finché non si cancellano |
 
 Cancellazione: pulsante «Cancella i miei dati» (`DELETE /api/me`). Accesso: non c'è una funzione di esportazione; le righe si trovano solo conoscendo l'identificativo.
+
+I dati scaduti si cancellano alla prima richiesta all'API dopo la scadenza (al massimo una pulizia l'ora per istanza).

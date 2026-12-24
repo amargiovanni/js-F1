@@ -6,7 +6,7 @@ Aggiornato al 2026-12-24, versione 1.0.0.
 
 - Sito statico `public/` (nessun accesso, nessun account).
 - API `/api/*` in un Cloudflare Worker, con database D1.
-- Un lavoro notturno (cron) che cancella i dati scaduti.
+- La cancellazione dei dati scaduti parte dalle richieste all'API, al massimo una volta l'ora per istanza (niente cron: i 5 gratuiti dell'account sono occupati).
 
 ## Flusso dei dati
 
@@ -44,6 +44,8 @@ Controllo manuale sull'edizione **2021** (quella usata come griglia; non ho veri
 
 ## Rischi aperti
 
+0. Se nessuno usa le sfide online, i dati scaduti restano su D1 fino alla richiesta successiva; un fantasma scaduto non è comunque più leggibile.
+1. `http://` risponde: il gioco passa da solo a HTTPS, ma il primo caricamento è in chiaro finché sulla zona non si attiva «Always Use HTTPS».
 1. Classifiche falsificabili da chi chiama l'API a mano.
 2. L'identificativo non si recupera: chi svuota il browser non può più cancellare i propri dati prima della scadenza.
 3. Un abuso distribuito su molti IP può esaurire le quote gratuite: le sfide online si fermano, il gioco no.
