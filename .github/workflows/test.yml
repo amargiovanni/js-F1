@@ -16,6 +16,7 @@ jobs:
       - run: npm ci
       - run: npm run test:tipi
       - run: npm run test:formato
+      - run: npm run test:logica
       - run: npm run test:fisica
       - run: npm run test:muri
   browser:
