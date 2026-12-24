@@ -104,7 +104,7 @@ export function initMenu({ pads, state, back, onOpen = (/** @type {string} */ id
     opener = null,
     hold = 0;
   const kd = {};
-  const sheet = () => ['ctrl', 'opts', 'garage', 'corners'].map($).find((s) => !s.hidden),
+  const sheet = () => ['ctrl', 'opts', 'garage', 'corners', 'online'].map($).find((s) => !s.hidden),
     root = () => sheet() || ['menu', 'pause', 'end'].map($).find((s) => !s.hidden);
   const setDev = (d) => {
     if (d === dev && drawn) return;

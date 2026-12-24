@@ -24,6 +24,7 @@ import { applyGarage, paintGarage } from './garage.js';
 import { crashStep, debrisCount, hitRival } from './crash.js';
 import { paintCorners, pickCorner } from './corners.js';
 import { CORNERS } from './logic.js';
+import { createLeague, dailyState, dropGhost, forgetMe, ghostStep, joinLeague, leaveLeague, openLinks, paintOnline, shareGhost, shareLeague, startDaily } from './online.js';
 import { clipFrame, closeClip, closeReplay, openReplay, record, recording, replayCamera, replayFrames, replaySlow, replayState, replayTick, startClip } from './replay.js';
 import { challengeStep, state as challenge } from './challenge.js';
 
@@ -200,6 +201,7 @@ export function tick(dt) {
     runParts(dt);
     app.world.upd(app.T0);
   }
+  ghostStep();
   camera(dt, app.T0);
   if (!$('hud').hidden) hud(dt);
   sound();
@@ -259,10 +261,25 @@ export function ui() {
     pads,
     state: () => app.G.st,
     back: () => app.G.st === 'pause' && pause(),
-    onOpen: (id) => (id === 'garage' ? paintGarage() : id === 'corners' && paintCorners()),
+    onOpen: (id) => (id === 'garage' ? paintGarage() : id === 'corners' ? paintCorners() : id === 'online' && paintOnline()),
   });
   app.G.corner = store.get('corner', 0);
-  $$('.go').forEach((b) => (b.onclick = () => (b.id === 'resume' ? pause() : b.id === 'play' && opt.mode === 'corner' ? app.ui_.open('corners') : start())));
+  const go = (/** @type {string} */ id) => {
+    if (id === 'resume') return pause();
+    if (id === 'play' && opt.mode === 'corner') return app.ui_.open('corners');
+    if (opt.mode === 'daily') return app.ui_.open('online');
+    start();
+  };
+  $$('#menu .go, #pause .go, #end .go').forEach((b) => (b.onclick = () => go(b.id)));
+  $('gsend').onclick = shareGhost;
+  $('dgo').onclick = startDaily;
+  $('lcreate').onclick = createLeague;
+  $('ljoin').onclick = joinLeague;
+  $('lshare').onclick = shareLeague;
+  $('lleave').onclick = leaveLeague;
+  $('forget').onclick = forgetMe;
+  $('rivaloff').onclick = dropGhost;
+  openLinks((id) => app.ui_.open(id));
   $('next').onclick = () => pickCorner((app.G.corner + 1) % CORNERS.length);
   $$('.home').forEach(
     (b) =>
@@ -436,6 +453,7 @@ window.__g = {
   lapStep: (dt) => challengeStep(dt, 0),
   nemesis: () => challengeStep(1 / 60, 0),
   challenge,
+  dailyState,
   openReplay,
   closeReplay,
   startClip,

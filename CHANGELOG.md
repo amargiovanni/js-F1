@@ -4,6 +4,8 @@
 
 ### 2026-12-24
 
+- Sfide online facoltative (Worker e D1): fantasma via link, sfida del giorno con tre tentativi, lega settimanale tra amici; nessun nome o account, dati a scadenza e cancellabili.
+- Intestazioni di sicurezza (CSP) sulle pagine.
 - Replay da regia TV (teleobiettivo, rallentatore, elicottero) e clip verticale dei 10 secondi migliori, registrata e salvata solo sul dispositivo.
 - Incidenti veri in modalità simulazione: ala che vola, sospensione piegata, forature, detriti, fumo, safety car con penalità, ritiri e riparazione ai box.
 - Sfide: bacio al guard rail a punti, settori viola e verdi con tempo ideale, prove a medaglie sulle 19 curve, nemesi che ricorda i sorpassi, ingegnere di pista sulle frenate, garage sbloccabile solo guidando.

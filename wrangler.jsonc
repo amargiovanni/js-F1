@@ -1,6 +1,13 @@
 {
-  // Sito statico: Cloudflare serve solo la cartella public
   "name": "js-f1",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "monaco.margio.uk", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "js-f1", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "ratelimits": [{ "name": "RL", "namespace_id": "2401", "simple": { "limit": 30, "period": 60 } }],
+  "triggers": { "crons": ["15 3 * * *"] },
+  "observability": { "enabled": true },
 }

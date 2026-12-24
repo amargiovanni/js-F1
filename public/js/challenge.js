@@ -1,6 +1,7 @@
 // Le sfide: bacio al guard rail, settori, prove sulle curve, nemesi, ingegnere di pista, statistiche
 import { WID } from './physics.js';
-import { $, cl, fmt, opt, store, app } from './state.js';
+import { $, cl, fmt, isTrial, opt, store, app } from './state.js';
+import { dailyDone, onlineLap, sampleLap } from './online.js';
 import { CORNERS, brakeAdvice, closeSector, idealLap, medal, nemesisSkill, newKiss, newSectors, sectorIndex, stepKiss } from './logic.js';
 import { gapTo, show, toast } from './race.js';
 
@@ -88,8 +89,9 @@ export function challengeStep(dt, d) {
   app.G.impact = 0;
   if (had > 300 && k.score === 0) toast('Toccato: bacio azzerato');
   brakes(dt);
-  if (opt.mode === 'corner') trialStep(dt);
+  if (isTrial()) trialStep(dt);
   else sectorStep();
+  sampleLap(dt);
   if (opt.mode === 'race') nemesisStep();
 }
 
@@ -121,6 +123,7 @@ export function challengeLap(t) {
   C.sectorAt = 0;
   if (t === app.G.best) store.set('brakes.' + mode(), C.lapBrakes);
   C.lapBrakes = {};
+  onlineLap(t);
   addStats({ laps: 1 });
   flushStats();
 }
@@ -237,7 +240,7 @@ function finishTrial() {
   const got = medal(T.t, T.ref),
     all = medals(),
     old = all[T.n];
-  if (!old || T.t < old.t) {
+  if (opt.mode === 'corner' && (!old || T.t < old.t)) {
     const rank = (m) => RANK[m] || 0;
     if (rank(got) > rank(old?.m)) addStats({ medals: rank(got) - rank(old?.m) });
     all[T.n] = { t: T.t, m: rank(got) > rank(old?.m) ? got : (old?.m ?? null) };
@@ -248,12 +251,13 @@ function finishTrial() {
   app.player.ctl.boost = false;
   $('res').textContent = got ? `Medaglia: ${got}` : 'Niente medaglia';
   $('resb').textContent =
-    `${CORNERS[T.n].name} in ${T.t.toFixed(3)} s. Oro ${T.ref.toFixed(2)}, argento ${(T.ref * 1.04).toFixed(2)}, bronzo ${(T.ref * 1.1).toFixed(2)}. R per ripetere subito.`;
+    `${CORNERS[T.n].name} in ${T.t.toFixed(3)} s. Oro ${T.ref.toFixed(2)}, argento ${(T.ref * 1.04).toFixed(2)}, bronzo ${(T.ref * 1.1).toFixed(2)}. ${opt.mode === 'daily' ? '' : 'R per ripetere subito.'}`;
   $('list').replaceChildren();
   $('extra').textContent = '';
-  $('next').hidden = false;
-  $('rematch').textContent = 'Ripeti';
+  $('next').hidden = opt.mode === 'daily';
+  $('rematch').textContent = opt.mode === 'daily' ? 'Classifica' : 'Ripeti';
   show('end');
+  if (opt.mode === 'daily') dailyDone(T.t);
 }
 
 // ------- testo di riepilogo e riquadri sul cruscotto
@@ -267,7 +271,7 @@ export function summary() {
 export function hudChallenge() {
   const k = C.kiss;
   $('kiss').textContent = k.score > 1 ? `Bacio ${Math.floor(k.score)} ×${k.mult}` : '';
-  if (opt.mode !== 'corner' || !app.G.trial) return;
+  if (!isTrial() || !app.G.trial) return;
   const T = app.G.trial;
   $('lapn').textContent = `Curva ${T.n + 1}/${CORNERS.length}`;
   $('cur').textContent = fmt(T.done ?? T.t);

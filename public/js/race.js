@@ -1,9 +1,10 @@
 // Flusso di gara, giri e avversari
 import { P, GEARS } from './physics.js';
-import { $, LAPS, calm, cl, fmt, opt, snd, store, app } from './state.js';
+import { $, LAPS, calm, cl, fmt, isTrial, opt, snd, store, app } from './state.js';
 import { pads } from './input.js';
 import { hitRival, resetCrash } from './crash.js';
 import { resetReplay } from './replay.js';
+import { resetGhostLap } from './online.js';
 import { addStats, armNemesis, challengeLap, challengeStep, resetChallenge, startTrial, summary } from './challenge.js';
 
 // ------- flusso di gioco
@@ -35,6 +36,7 @@ export function reset(st) {
   app.G.trial = null;
   resetCrash();
   resetReplay();
+  resetGhostLap();
   app.G.ps = null;
   resetChallenge();
 }
@@ -83,7 +85,7 @@ export function start() {
   if (opt.mode === 'race') {
     grid(7);
     armNemesis();
-  } else if (opt.mode === 'corner') {
+  } else if (isTrial()) {
     app.rivals.forEach((r) => (r.m.root.visible = false));
     startTrial();
   } else {
@@ -175,7 +177,7 @@ export function lapLogic(dt) {
   app.G.max = Math.max(app.G.max ?? -1e9, app.G.prog);
   if (app.G.st !== 'race') return;
   if (!app.G.auto) challengeStep(dt, d);
-  if (opt.mode === 'corner') return;
+  if (isTrial()) return;
   if (app.G.prog >= 0 || opt.mode === 'race') app.G.t += dt;
   if (app.G.lap > 0) {
     app.G.lapT += dt;

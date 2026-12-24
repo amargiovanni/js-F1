@@ -114,3 +114,48 @@ export function bestWindow(scores, n) {
   }
   return [at, at + n - 1];
 }
+
+// ------- online: regole condivise tra browser e server
+export const DAILY_ATTEMPTS = 3;
+/** Giorno di gioco (mezzanotte di Roma), es. 2026-12-24. */
+export const gameDay = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(date);
+/** La curva del giorno: uguale per tutti, cambia a mezzanotte. */
+export const dailyCorner = (day) => [...day].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % CORNERS.length;
+/** Settimana ISO, es. 2026-W52. */
+export function isoWeek(day) {
+  const d = new Date(day + 'T00:00:00Z'),
+    thursday = new Date(d.getTime() + (3 - ((d.getUTCDay() + 6) % 7)) * 864e5),
+    jan = Date.UTC(thursday.getUTCFullYear(), 0, 1);
+  return `${thursday.getUTCFullYear()}-W${String(1 + Math.floor((thursday.getTime() - jan) / 6048e5)).padStart(2, '0')}`;
+}
+/** Giorni consecutivi fino a oggi (o ieri) con un tempo nella sfida. days: elenco di giorni. */
+export function streak(days, today) {
+  const set = new Set(days),
+    back = (n) => new Date(Date.parse(today + 'T12:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  let n = set.has(today) ? 0 : 1,
+    count = 0;
+  while (set.has(back(n++))) count++;
+  return count;
+}
+// nomi di pilota generati dal server: nessuno scrive testo libero
+const FIRST = ['Lesto', 'Audace', 'Sereno', 'Fulmine', 'Tenace', 'Astuto', 'Placido', 'Ardito', 'Vispo', 'Impavido', 'Scaltro', 'Fiero', 'Allegro', 'Deciso', 'Rapido', 'Cauto'];
+const LAST = [
+  'Gabbiano',
+  'Delfino',
+  'Falco',
+  'Ghepardo',
+  'Riccio',
+  'Polpo',
+  'Geco',
+  'Lupo',
+  'Airone',
+  'Tasso',
+  'Camoscio',
+  'Cormorano',
+  'Istrice',
+  'Ermellino',
+  'Barracuda',
+  'Nibbio',
+];
+/** Nome ricavato dall'impronta dell'identificativo del browser. */
+export const pilotName = (hex) => `${FIRST[parseInt(hex.slice(0, 2), 16) % 16]} ${LAST[parseInt(hex.slice(2, 4), 16) % 16]} ${1 + (parseInt(hex.slice(4, 6), 16) % 99)}`;

@@ -23,6 +23,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyQ' && !opt.auto) app.player.shift(-1);
   }
   if (e.code === 'KeyR' && app.G.st === 'end' && opt.mode === 'corner') start();
+  if (app.G.st === 'end' && opt.mode === 'daily' && e.code === 'KeyR') return;
   if (app.G.st === 'replay') {
     if (e.code === 'Escape') $('clip').hidden ? closeReplay() : closeClip();
     if (e.code === 'KeyC') replayCamera();
@@ -111,6 +112,7 @@ export const nextCam = () => {
 };
 export function respawn() {
   if (app.G.st !== 'race') return;
+  if (opt.mode === 'daily') return toast('Nella sfida del giorno non si ricomincia');
   if (opt.mode === 'corner') return start();
   const o = app.tr.lerp(app.tr.off, app.player.s);
   if (app.G.pit > 0) return;

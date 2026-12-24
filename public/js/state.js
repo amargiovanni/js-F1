@@ -27,6 +27,8 @@ export const coarse = matchMedia('(pointer:coarse)').matches,
 if (coarse && store.get('qv', 1) < 2) opt.q = 1;
 store.set('qv', 2);
 // i telefoni ora partono da Media
+/** Prove secche su una curva: quelle libere e quella del giorno. */
+export const isTrial = () => opt.mode === 'corner' || opt.mode === 'daily';
 export const Q = [
   { pr: 1.4, aa: 4, sh: 2048, ext: 60, bloom: false, ao: false, probe: 0 },
   { pr: coarse ? 1.75 : 1.25, aa: 4, sh: coarse ? 2048 : 3072, ext: coarse ? 62 : 95, bloom: true, ao: true, probe: 96 },

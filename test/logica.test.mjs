@@ -17,6 +17,7 @@ import {
   nemesisSkill,
   brakeAdvice,
 } from '../public/js/logic.js';
+import { dailyCorner, gameDay, isoWeek, streak } from '../public/js/logic.js';
 
 const run = (k, o, n = 60) => {
   for (let i = 0; i < n; i++) stepKiss(k, { dt: 1 / 60, hit: 0, ...o });
@@ -82,4 +83,14 @@ test('replay: interpola tra i fotogrammi e sceglie la finestra migliore', () => 
   assert.deepEqual(frameAt(f, 9), [1, 2, 1]);
   assert.deepEqual(bestWindow([0, 0, 5, 5, 0, 0], 2), [2, 3]);
   assert.deepEqual(bestWindow([1, 2], 10), [0, 1]);
+});
+test('online: giorno, curva del giorno, settimana e serie', () => {
+  assert.equal(gameDay(new Date('2026-12-24T23:30:00Z')), '2026-12-25');
+  assert.equal(dailyCorner('2026-12-24'), dailyCorner('2026-12-24'));
+  assert.ok(dailyCorner('2026-12-24') >= 0 && dailyCorner('2026-12-24') < 19);
+  assert.equal(isoWeek('2026-12-24'), '2026-W52');
+  assert.equal(isoWeek('2027-01-01'), '2026-W53');
+  assert.equal(streak(['2026-12-24', '2026-12-23', '2026-12-21'], '2026-12-24'), 2);
+  assert.equal(streak(['2026-12-23', '2026-12-22'], '2026-12-24'), 2);
+  assert.equal(streak(['2026-12-20'], '2026-12-24'), 0);
 });

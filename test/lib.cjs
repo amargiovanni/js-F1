@@ -15,6 +15,15 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
+// le stesse intestazioni di sicurezza che serve Cloudflare: una violazione della CSP fa fallire la prova
+const HEADERS = Object.fromEntries(
+  fs
+    .readFileSync(path.join(D, '_headers'), 'utf8')
+    .split('\n')
+    .filter((l) => l.startsWith('  '))
+    .map((l) => [l.slice(2, l.indexOf(':')), l.slice(l.indexOf(':') + 2)]),
+);
+
 async function open({ viewport = { width: 1280, height: 720 }, touch = false, gpu = false, storage = {}, errors = [], route, query = '' } = {}) {
   const b = await chromium.launch({ args: gpu ? ['--use-angle=metal', '--enable-gpu'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport, hasTouch: touch, isMobile: touch });
@@ -24,7 +33,7 @@ async function open({ viewport = { width: 1280, height: 720 }, touch = false, gp
     const u = new URL(r.request().url());
     if (route && (await route(r, u))) return;
     const f = u.host === 'game.test' ? D + (u.pathname === '/' ? '/index.html' : u.pathname) : null;
-    if (f && fs.existsSync(f)) return r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || 'text/plain' });
+    if (f && fs.existsSync(f)) return r.fulfill({ body: fs.readFileSync(f), contentType: TYPES[path.extname(f)] || 'text/plain', headers: f.endsWith('.html') ? HEADERS : {} });
     return r.abort();
   });
   await p.addInitScript((data) => {

@@ -13,18 +13,20 @@
     "test:retro": "node test/retro.cjs",
     "test:abitacolo": "node test/abitacolo.cjs",
     "test:tipi": "tsc -p tsconfig.json",
-    "formato": "prettier --write public/js test tools/*.mjs worker",
-    "test:formato": "prettier --check public/js test",
-    "test:logica": "node --test test/logica.test.mjs test/danni.test.mjs",
+    "formato": "prettier --write public/js test worker",
+    "test:formato": "prettier --check public/js test worker",
+    "test:logica": "node --test test/logica.test.mjs test/danni.test.mjs test/worker.test.mjs",
     "test:sfide": "node test/sfide.cjs",
     "test:incidenti": "node test/incidenti.cjs",
-    "test:replay": "node test/replay.cjs"
+    "test:replay": "node test/replay.cjs",
+    "test:online": "node test/online.cjs"
   },
   "devDependencies": {
     "@types/three": "0.170.0",
     "playwright": "1.63.0",
     "prettier": "3.10.3",
     "three": "0.170.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
   }
 }
