@@ -38,7 +38,7 @@ Controllo manuale sull'edizione **2021** (quella usata come griglia; non ho veri
 | A05 Configurazione | `workers_dev` e anteprime spenti, header di sicurezza |
 | A06 Componenti | 0 vulnerabilità note alla data |
 | A07 Identificazione | identificativo anonimo, nessuna password |
-| A08 Integrità | CI con SHA; deploy manuale |
+| A08 Integrità | CI con SHA; deploy da release, solo per tag su `main`; token Cloudflare nei segreti di GitHub |
 | A09 Registrazione | **carenza nota**: senza log non si indaga un abuso; restano le metriche di Cloudflare |
 | A10 SSRF | il Worker non fa richieste in uscita |
 

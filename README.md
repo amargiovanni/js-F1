@@ -129,6 +129,15 @@ for t in gara geometria touch gamepad retro abitacolo sfide incidenti replay onl
 
 ### Deploy su Cloudflare
 
+Parte da solo quando si pubblica una release GitHub (`.github/workflows/deploy.yml`): il tag deve essere su `main` e uguale alla versione di `package.json`. Applica le migrazioni, pubblica e controlla che il sito serva i file nuovi. Bozze e pre-release non pubblicano nulla.
+
+Servono due segreti del repository (Settings → Secrets and variables → Actions):
+
+- `CLOUDFLARE_API_TOKEN`: token dal modello «Edit Cloudflare Workers», limitato a questo account e alla zona `margio.uk`, con in più il permesso Account → D1 → Edit;
+- `CLOUDFLARE_ACCOUNT_ID`: l'identificativo dell'account.
+
+A mano:
+
 ```sh
 npx wrangler d1 migrations apply js-f1 --remote
 npx wrangler deploy
