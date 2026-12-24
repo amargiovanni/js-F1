@@ -1,6 +1,7 @@
 // Cruscotto, minimappa e suono
 import { $, LAPS, cl, fmt, lerp, opt, snd, app } from './state.js';
 import { gapTo } from './race.js';
+import { hudChallenge } from './challenge.js';
 
 export function hud(dt) {
   const p = app.player,
@@ -71,6 +72,7 @@ export function hud(dt) {
     });
     $('pos').textContent = app.G.pos + '°';
   } else $('pos').textContent = '';
+  hudChallenge();
   minimap();
 }
 export function minimap() {

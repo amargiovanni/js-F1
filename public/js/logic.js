@@ -77,9 +77,10 @@ export const unlocked = (stats) => UNLOCKS.filter((u) => Object.entries(u.need).
 export const nemesisSkill = (best, ref) => (best ? Math.min(1.06, Math.max(0.85, (ref / best) * 1.006)) : 1);
 
 // ------- ingegnere di pista
-export function brakeAdvice(mine, ref, name) {
+export function brakeAdvice(mine, ref, name, who = '') {
   const d = Math.round(mine - ref);
   if (Math.abs(d) < 4) return null;
-  const where = name.startsWith('la ') ? `alla ${name.slice(3)}` : `a ${name}`;
-  return `Freni ${Math.abs(d)} metri ${d < 0 ? 'prima del' : 'dopo il'} riferimento ${where}.`;
+  const where = ['Rascasse', 'Piscine', 'Nouvelle Chicane'].includes(name) ? `alla ${name}` : `a ${name}`;
+  const than = who ? `${d < 0 ? 'prima' : 'dopo'} di ${who}` : `${d < 0 ? 'prima del' : 'dopo il'} riferimento`;
+  return `Freni ${Math.abs(d)} metri ${than} ${where}.`;
 }

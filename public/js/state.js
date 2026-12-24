@@ -23,7 +23,7 @@ export const store = {
   },
 };
 export const coarse = matchMedia('(pointer:coarse)').matches,
-  opt = Object.assign({ mode: 'race', diff: 1, assist: true, auto: true, q: coarse ? 1 : 2 }, store.get('opt', {}));
+  opt = Object.assign({ mode: 'race', diff: 1, assist: true, auto: true, eng: 'voce', q: coarse ? 1 : 2 }, store.get('opt', {}));
 if (coarse && store.get('qv', 1) < 2) opt.q = 1;
 store.set('qv', 2);
 // i telefoni ora partono da Media

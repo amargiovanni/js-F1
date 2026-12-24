@@ -97,14 +97,14 @@ const STEPS = [
   { k: 'pz', t: 'Premi il pulsante per la pausa', opt: 1 },
 ];
 
-export function initMenu({ pads, state, back }) {
+export function initMenu({ pads, state, back, onOpen = (/** @type {string} */ id) => {} }) {
   let dev = matchMedia('(pointer:coarse)').matches ? 'touch' : 'kb',
     tab = null,
     drawn = '',
     opener = null,
     hold = 0;
   const kd = {};
-  const sheet = () => ['ctrl', 'opts'].map($).find((s) => !s.hidden),
+  const sheet = () => ['ctrl', 'opts', 'garage', 'corners'].map($).find((s) => !s.hidden),
     root = () => sheet() || ['menu', 'pause', 'end'].map($).find((s) => !s.hidden);
   const setDev = (d) => {
     if (d === dev && drawn) return;
@@ -150,6 +150,7 @@ export function initMenu({ pads, state, back }) {
     opener = document.activeElement;
     for (const k of ['menu', 'pause', 'end']) $(k).inert = true;
     s.hidden = false;
+    onOpen(id);
     if (id === 'ctrl') pick(t || dev);
     else {
       sync();

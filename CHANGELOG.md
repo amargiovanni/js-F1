@@ -4,6 +4,7 @@
 
 ### 2026-12-24
 
+- Sfide: bacio al guard rail a punti, settori viola e verdi con tempo ideale, prove a medaglie sulle 19 curve, nemesi che ricorda i sorpassi, ingegnere di pista sulle frenate, garage sbloccabile solo guidando.
 - Codice: `main.js` diviso in moduli, formattazione con Prettier, tipi JSDoc controllati in CI.
 - three.js e font serviti dal sito: chi gioca non contatta più server di terzi.
 - Abitacolo rifatto: guanti con dita, braccia con gomito, volante che gira con lo sterzo, specchietti che riflettono davvero.

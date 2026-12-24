@@ -1,7 +1,7 @@
 // Tastiera, gamepad e ingresso di guida
 import { Pads } from './pad.js';
 import { $, cl, lerp, opt, snd, store, app } from './state.js';
-import { pause, toast } from './race.js';
+import { pause, start, toast } from './race.js';
 
 // ------- comandi
 export const keys = {},
@@ -20,6 +20,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyE' && !opt.auto) app.player.shift(1);
     if (e.code === 'KeyQ' && !opt.auto) app.player.shift(-1);
   }
+  if (e.code === 'KeyR' && app.G.st === 'end' && opt.mode === 'corner') start();
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'Escape' || e.code === 'KeyP') pause();
 });
@@ -103,6 +104,7 @@ export const nextCam = () => {
 };
 export function respawn() {
   if (app.G.st !== 'race') return;
+  if (opt.mode === 'corner') return start();
   const o = app.tr.lerp(app.tr.off, app.player.s);
   app.player.place(app.player.s, o, 0);
   app.player.dmg = 0;

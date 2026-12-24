@@ -2,6 +2,7 @@
 import { P, GEARS } from './physics.js';
 import { $, LAPS, calm, cl, fmt, opt, snd, store, app } from './state.js';
 import { pads } from './input.js';
+import { addStats, armNemesis, challengeLap, challengeStep, resetChallenge, startTrial, summary } from './challenge.js';
 
 // ------- flusso di gioco
 export function reset(st) {
@@ -29,6 +30,9 @@ export function reset(st) {
   app.stS = app.thS = app.brS = 0;
   app.snap = true;
   app.skid.last = {};
+  app.G.trial = null;
+  app.G.ps = null;
+  resetChallenge();
 }
 export function place(i) {
   const s = -9 - 8 * i - 2.9;
@@ -72,8 +76,13 @@ export function start() {
   snd.start();
   store.set('opt', opt);
   reset(opt.mode === 'race' ? 'grid' : 'race');
-  if (opt.mode === 'race') grid(7);
-  else {
+  if (opt.mode === 'race') {
+    grid(7);
+    armNemesis();
+  } else if (opt.mode === 'corner') {
+    app.rivals.forEach((r) => (r.m.root.visible = false));
+    startTrial();
+  } else {
     app.rivals.forEach((r) => (r.m.root.visible = false));
     app.player.place(-230, app.tr.lerp(app.tr.off, -230), 48);
     app.player.gear = 4;
@@ -120,6 +129,8 @@ export const toast = (m) => {
 export function finish() {
   app.G.st = 'end';
   app.player.ctl.boost = false;
+  $('next').hidden = true;
+  $('rematch').textContent = 'Rivincita';
   const all = /** @type {any[]} */ ([{ n: 'Tu', p: app.G.prog, me: 1 }, ...app.rivals.map((r) => ({ n: r.t.n, p: r.prog, v: r.v, c: r.t.a }))]).sort((a, b) => b.p - a.p),
     pos = all.findIndex((a) => a.me) + 1;
   $('res').textContent = pos === 1 ? 'Hai vinto a Monte Carlo' : pos <= 3 ? `Podio: ${pos}° posto` : `${pos}° al traguardo`;
@@ -136,6 +147,8 @@ export function finish() {
       return l;
     }),
   );
+  if (pos === 1) addStats({ wins: 1 });
+  $('extra').textContent = summary();
   setTimeout(() => show('end'), 1600);
 }
 export function lapLogic(dt) {
@@ -148,6 +161,8 @@ export function lapLogic(dt) {
   app.G.prog += d;
   app.G.max = Math.max(app.G.max ?? -1e9, app.G.prog);
   if (app.G.st !== 'race') return;
+  if (!app.G.auto) challengeStep(dt, d);
+  if (opt.mode === 'corner') return;
   if (app.G.prog >= 0 || opt.mode === 'race') app.G.t += dt;
   if (app.G.lap > 0) {
     app.G.lapT += dt;
@@ -169,6 +184,7 @@ export function lapLogic(dt) {
         );
         toast('Nuovo record personale: ' + fmt(t));
       } else toast('Giro ' + fmt(t));
+      if (!app.G.auto) challengeLap(t);
     }
     app.G.lap++;
     app.G.lapT = 0;

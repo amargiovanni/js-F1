@@ -56,7 +56,8 @@ test('nemesi appena sopra il giocatore', () => {
   assert.equal(nemesisSkill(300, 85), 0.85);
 });
 test('ingegnere: dice di quanti metri sbaglia la frenata', () => {
-  assert.equal(brakeAdvice(92, 100, 'la Rascasse'), 'Freni 8 metri prima del riferimento alla Rascasse.');
+  assert.equal(brakeAdvice(92, 100, 'Rascasse'), 'Freni 8 metri prima del riferimento alla Rascasse.');
   assert.equal(brakeAdvice(109, 100, 'Tabac'), 'Freni 9 metri dopo il riferimento a Tabac.');
   assert.equal(brakeAdvice(101, 100, 'Tabac'), null);
+  assert.equal(brakeAdvice(92, 100, 'Rascasse', 'Duval'), 'Freni 8 metri prima di Duval alla Rascasse.');
 });

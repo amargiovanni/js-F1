@@ -15,7 +15,8 @@
     "test:tipi": "tsc -p tsconfig.json",
     "formato": "prettier --write public/js test tools/*.mjs worker",
     "test:formato": "prettier --check public/js test",
-    "test:logica": "node --test test/logica.test.mjs"
+    "test:logica": "node --test test/logica.test.mjs",
+    "test:sfide": "node test/sfide.cjs"
   },
   "devDependencies": {
     "@types/three": "0.170.0",

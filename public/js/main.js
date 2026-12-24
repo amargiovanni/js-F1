@@ -20,6 +20,10 @@ import { finish, lapLogic, pause, runRivals, slip, start, toMenu, toast } from '
 import { input, keys, nextCam, pads, toggleMute, touch } from './input.js';
 import { pose } from './pose.js';
 import { hud, sound } from './hud.js';
+import { applyGarage, paintGarage } from './garage.js';
+import { paintCorners, pickCorner } from './corners.js';
+import { CORNERS } from './logic.js';
+import { challengeStep, state as challenge } from './challenge.js';
 
 /** @type {(q: string) => NodeListOf<any>} */
 const $$ = (q) => document.querySelectorAll(q);
@@ -83,7 +87,8 @@ export async function boot() {
   app.world = await buildWorld(app.scene, app.tr, app.W, step);
   await step(0.92, 'Porto le auto in griglia');
   app.player = new Car(app.tr);
-  app.view = makeCar(TEAMS[0], 7, true);
+  applyGarage();
+  app.view = makeCar(TEAMS[0], TEAMS[0].id, true);
   app.scene.add(app.view.root);
   app.cockpit = makeCockpit();
   app.view.body.add(app.cockpit.g);
@@ -146,7 +151,7 @@ export function tick(dt) {
   } else if (app.G.st !== 'pause') $('lights').hidden = true;
   if (app.G.st !== 'pause') {
     const au = app.G.st === 'menu' || app.G.st === 'end' || app.G.auto;
-    if (!au) input(dt);
+    if (!au && !window.__g.hold) input(dt);
     app.acc = Math.min(app.acc + dt, 0.1);
     const h = 1 / 240;
     while (app.acc >= h) {
@@ -177,6 +182,7 @@ export function tick(dt) {
     app.player.shifted = app.G.sf;
     app.G.sf = 0;
     if (app.player.hit > 1 && app.G.st === 'race') app.G.clean = false;
+    app.G.impact = app.player.hit;
     runRivals(dt);
     lapLogic(dt);
     pose(app.T0, dt);
@@ -238,8 +244,15 @@ export function ui() {
   const best = () => ($('mybest').textContent = fmt(store.get('best.' + (opt.assist ? 'a' : 'n'), null)));
   best();
   syncUi();
-  app.ui_ = initMenu({ pads, state: () => app.G.st, back: () => app.G.st === 'pause' && pause() });
-  $$('.go').forEach((b) => (b.onclick = () => (b.id === 'resume' ? pause() : start())));
+  app.ui_ = initMenu({
+    pads,
+    state: () => app.G.st,
+    back: () => app.G.st === 'pause' && pause(),
+    onOpen: (id) => (id === 'garage' ? paintGarage() : id === 'corners' && paintCorners()),
+  });
+  app.G.corner = store.get('corner', 0);
+  $$('.go').forEach((b) => (b.onclick = () => (b.id === 'resume' ? pause() : b.id === 'play' && opt.mode === 'corner' ? app.ui_.open('corners') : start())));
+  $('next').onclick = () => pickCorner((app.G.corner + 1) % CORNERS.length);
   $$('.home').forEach(
     (b) =>
       (b.onclick = () => {
@@ -394,7 +407,18 @@ window.__g = {
   },
   start,
   finish,
+  toMenu,
   pads,
+  // appigli per le prove automatiche
+  corners: CORNERS,
+  trial: pickCorner,
+  autodrive: () => {
+    window.__g.hold = true;
+    drive(app.player, app.bot);
+  },
+  lapStep: (dt) => challengeStep(dt, 0),
+  nemesis: () => challengeStep(1 / 60, 0),
+  challenge,
   get menu() {
     return app.ui_;
   },
