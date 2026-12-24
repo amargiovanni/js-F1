@@ -52,6 +52,18 @@ export class AO extends Pass {
     this.b.render(r);
   }
 }
+/** Un solo pixel non valido (NaN o infinito) verrebbe spalmato dal bloom su mezzo schermo, nero: lo si scarta qui. */
+export function guardBloom(bloom) {
+  const m = bloom.materialHighPassFilter,
+    read = 'vec4 texel = texture2D( tDiffuse, vUv );';
+  if (!m.fragmentShader.includes(read)) throw new Error('bloom: shader cambiato, rivedere guardBloom');
+  // confronto sui bit: isnan() può sparire con le ottimizzazioni del driver
+  m.fragmentShader = m.fragmentShader.replace(
+    read,
+    read + 'uvec3 e=floatBitsToUint(texel.rgb)&0x7f800000u;if(e.r==0x7f800000u||e.g==0x7f800000u||e.b==0x7f800000u)texel=vec4(0.,0.,0.,1.);',
+  );
+  m.needsUpdate = true;
+}
 // Riflessi veri: una faccia di cubemap per fotogramma attorno all'auto, poi prefiltrata
 export const probe = {
   f: 0,
@@ -111,10 +123,15 @@ export const probe = {
     this.first = false;
   },
 };
+/** Aggiorna la barra e lascia alla pagina il tempo di disegnarla. */
 export const step = async (p, m) => {
-  $('bar').style.width = p * 100 + '%';
+  $('bar').style.transform = `scaleX(${p})`;
   $('msg').textContent = m;
-  await new Promise((r) => setTimeout(r, 12));
+  // in una scheda nascosta requestAnimationFrame non arriva: si prosegue lo stesso
+  await new Promise((r) => {
+    requestAnimationFrame(() => setTimeout(r, 0));
+    setTimeout(r, 60);
+  });
 };
 export function quality() {
   const q = Q[opt.q];

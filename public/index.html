@@ -1,6 +1,20 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Giro di Monaco</title>
+<meta name="description" content="Una monoposto, le 19 curve di Monte Carlo e sette avversari che non ti aspettano. Si corre subito nel browser, da computer o telefono, gratis.">
+<meta name="theme-color" content="#0a2338">
+<!-- anteprima nei social. Niente og:url: farebbe perdere ?g= e ?l= ai link delle sfide -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Giro di Monaco">
+<meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Giro di Monaco: quanto vicino al muro ti fidi?">
+<meta property="og:description" content="Una monoposto, le 19 curve di Monte Carlo e sette avversari che non ti aspettano. Si corre subito nel browser, da computer o telefono, gratis.">
+<meta property="og:image" content="https://monaco.margio.uk/social.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Una monoposto rossa e argento sfreccia davanti alla scritta Monaco, con i palazzi della città e gli avversari alle spalle">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Simulatore di guida 3D nel browser: una monoposto sul circuito cittadino di Monaco, con i palazzi reali, il porto, la galleria e le 19 curve. Gara di tre giri contro sette avversari o giro cronometrato, cinque telecamere; si guida con tastiera, touch, gamepad con vibrazione o volante. Racing game, formula, Monte Carlo, grand prix.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link href="vendor/fonts/fonts.css" rel="stylesheet">
@@ -14,7 +28,12 @@ button{font:600 16px/1 Saira,Arial,sans-serif;color:inherit;border:0;cursor:poin
 button:hover{background:rgba(255,255,255,.24)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .go{position:sticky;bottom:0;flex:none;z-index:1;background:var(--red);font:italic 800 26px/1 "Saira Condensed",Arial,sans-serif;min-height:60px;padding:0 34px}.go:hover{background:#e0182a}
 #load{position:fixed;inset:0;z-index:9;background:var(--sea);display:grid;place-content:center;justify-items:start;gap:14px;padding:24px;transition:opacity .7s}#load.off{opacity:0;pointer-events:none}
-#load h1{font-size:clamp(48px,11vw,104px)}#load div{width:min(520px,84vw);height:6px;background:rgba(255,255,255,.16)}#bar{display:block;height:100%;width:0;background:var(--red);transition:width .2s}#msg{margin:0;color:var(--dim);max-width:52ch}
+#load h1{font-size:clamp(48px,11vw,104px)}#load div{width:min(520px,84vw);height:6px;background:rgba(255,255,255,.16);position:relative;overflow:hidden}#bar{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:0 0;transition:transform .2s}
+/* si muove anche mentre la pagina lavora: solo transform e opacity, animate fuori dal thread principale */
+#load div:after{content:"";position:absolute;inset:0;width:38%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:run 1.3s linear infinite;will-change:transform}@keyframes run{from{transform:translateX(-100%)}to{transform:translateX(270%)}}#load.off div:after{animation:none}
+@media(prefers-reduced-motion:reduce){#load div:after{width:100%;background:rgba(255,255,255,.4);animation:breathe 2s ease-in-out infinite alternate}@keyframes breathe{from{opacity:0}to{opacity:.6}}}
+#wait{margin:0;color:var(--dim);font-size:14px;opacity:0;animation:late .5s 3s forwards}@keyframes late{to{opacity:1}}
+#msg{margin:0;color:var(--dim);max-width:52ch}
 .panel{position:fixed;z-index:5;inset:0 auto 0 0;width:min(460px,100%);padding:calc(28px + var(--t)) 32px calc(24px + var(--b)) calc(32px + var(--l));background:rgba(8,28,46,.86);display:flex;flex-direction:column;gap:20px;overflow-y:auto}
 .panel h1{font-size:clamp(38px,11vw,52px)}@media(max-height:860px){.panel{gap:13px;padding-top:calc(18px + var(--t))}}.panel p{margin:0;color:var(--dim)}
 fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;color:var(--dim);font-size:14px}.seg{display:flex;gap:2px}.seg button{flex:1;padding:0 8px}.seg [aria-pressed=true]{background:#fff;color:var(--sea)}
@@ -83,7 +102,7 @@ details{color:var(--dim)}details a{color:#fff}summary{cursor:pointer;min-height:
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
 <canvas id="gl" aria-label="Scena di gioco 3D"></canvas>
-<div id="load"><h1>Giro di Monaco</h1><div><i id="bar"></i></div><p id="msg">Avvio</p></div>
+<div id="load"><h1>Giro di Monaco</h1><div><i id="bar"></i></div><p id="msg">Avvio</p><p id="wait">La prima volta può volerci qualche secondo in più.</p></div>
 <section id="menu" hidden>
 <h1 class="sr">Giro di Monaco</h1>
 <nav><button data-open="online">Sfide online</button><button data-open="garage">Garage</button><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button id="mute">Audio acceso</button><button id="full">Schermo intero</button></nav>
@@ -132,7 +151,7 @@ details{color:var(--dim)}details a{color:#fff}summary{cursor:pointer;min-height:
 </div>
 <h3 id="onboardh"></h3><ol id="onboard"></ol>
 <details><summary>Cosa resta sul server (informativa, bozza)</summary>
-<p>Solo se usi queste sfide. Il browser crea un identificativo casuale; il server ne conserva un’impronta, il nome da pilota che genera lui, i tempi e, se mandi un fantasma, la traiettoria del giro. Nessun nome, email o account. L’indirizzo IP serve a limitare le richieste e non viene salvato dal gioco. Si cancella da solo: classifiche del giorno dopo 30 giorni, fantasmi e leghe dopo 90. Titolare è l’autore del gioco, contattabile dalle <a href="https://github.com/amargiovanni/js-F1/issues">segnalazioni su GitHub</a>; l’infrastruttura è di Cloudflare. Chi ha il link di una lega o di un fantasma lo vede. Base giuridica: fornire il servizio che chiedi (art. 6.1.b GDPR) e, per il limite di richieste, difenderlo dagli abusi (art. 6.1.f). Puoi chiedere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità, e reclamare al Garante per la protezione dei dati personali. Il pulsante qui sotto cancella subito.</p>
+<p>Solo se usi queste sfide. Il browser crea un identificativo casuale; il server ne conserva un’impronta, il nome da pilota che genera lui, i tempi e, se mandi un fantasma, la traiettoria del giro. Nessun nome, email o account. L’indirizzo IP serve a limitare le richieste e non viene salvato dal gioco. Scadenze: classifiche del giorno dopo 30 giorni, fantasmi e leghe dopo 90; i dati scaduti si cancellano alla prima richiesta che arriva al server dopo la scadenza. Titolare è l’autore del gioco, contattabile dalle <a href="https://github.com/amargiovanni/js-F1/issues">segnalazioni su GitHub</a>; l’infrastruttura è di Cloudflare. Chi ha il link di una lega o di un fantasma lo vede. Base giuridica: fornire il servizio che chiedi (art. 6.1.b GDPR) e, per il limite di richieste, difenderlo dagli abusi (art. 6.1.f). Puoi chiedere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità, e reclamare al Garante per la protezione dei dati personali. Il pulsante qui sotto cancella subito.</p>
 <button id="forget">Cancella i miei dati</button></details>
 </div></section>
 <div id="hud" hidden>

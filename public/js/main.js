@@ -13,7 +13,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { initMenu } from './menu.js';
 import { $, Q, TEAMS, cl, fmt, lerp, opt, snd, store, tvs, app } from './state.js';
-import { AO, probe, quality, size, step } from './post.js';
+import { AO, probe, quality, size, step, guardBloom } from './post.js';
 import { camera, tvCam } from './camera.js';
 import { effects, mkFx, runParts } from './effects.js';
 import { finish, lapLogic, pause, runRivals, slip, start, toMenu, toast } from './race.js';
@@ -21,6 +21,7 @@ import { input, keys, nextCam, pads, toggleMute, touch } from './input.js';
 import { pose } from './pose.js';
 import { hud, sound } from './hud.js';
 import { applyGarage, paintGarage } from './garage.js';
+import { warmup } from './warmup.js';
 import { crashStep, debrisCount, hitRival } from './crash.js';
 import { paintCorners, pickCorner } from './corners.js';
 import { CORNERS } from './logic.js';
@@ -45,7 +46,7 @@ export async function boot() {
     if (done) break;
     ch.push(value);
     got += value.length;
-    $('bar').style.width = 3 + Math.min(1, got / 1010000) * 24 + '%';
+    $('bar').style.transform = `scaleX(${0.03 + Math.min(1, got / 1010000) * 0.2})`;
   }
   app.W = JSON.parse(await new Blob(ch).text());
   await Promise.race([document.fonts.load('italic 800 40px "Saira Condensed"'), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
@@ -58,9 +59,9 @@ export async function boot() {
   app.scene.fog = new THREE.FogExp2('#c3d3df', 0.00021);
   app.cam = new THREE.PerspectiveCamera(60, 1, 0.12, 12000);
   app.scene.add(app.cam);
-  await step(0.28, 'Scarico auto e materiali');
+  await step(0.24, 'Scarico auto e materiali');
   await as;
-  await step(0.29, 'Accendo il sole della Riviera');
+  await step(0.25, 'Accendo il sole della Riviera');
   app.env = sky(app.R);
   app.scene.add(app.env.dome);
   app.scene.environment = app.env.env;
@@ -88,7 +89,7 @@ export async function boot() {
       ),
   );
   app.world = await buildWorld(app.scene, app.tr, app.W, step);
-  await step(0.92, 'Porto le auto in griglia');
+  await step(0.78, 'Porto le auto in griglia');
   app.player = new Car(app.tr);
   applyGarage();
   app.view = makeCar(TEAMS[0], TEAMS[0].id, true);
@@ -112,6 +113,7 @@ export async function boot() {
   app.ao = new AO();
   app.comp.addPass(app.ao);
   app.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 1.6);
+  guardBloom(app.bloom);
   app.comp.addPass(app.bloom);
   app.comp.addPass(new OutputPass());
   app.fx = new ShaderPass({
@@ -125,10 +127,16 @@ export async function boot() {
   quality();
   addEventListener('resize', size);
   ui();
-  await step(0.97, 'Scaldo le gomme');
   toMenu();
-  app.R.compile(app.scene, app.cam);
-  await step(1, 'Pronti');
+  // le prove automatiche fermano il disegno: niente fotogrammi, quindi niente da scaldare
+  const draw = !window.__g.stop;
+  if (draw) await warmup();
+  await step(1, 'Semaforo verde');
+  // la schermata iniziale va via solo quando il primo fotogramma è davvero pronto
+  if (draw) {
+    tick(1 / 60);
+    render();
+  }
   $('load').classList.add('off');
   requestAnimationFrame(loop);
 }

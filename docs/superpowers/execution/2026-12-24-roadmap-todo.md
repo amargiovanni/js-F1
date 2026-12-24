@@ -50,5 +50,16 @@ Cancelli di mandato: il repository non ne dichiara; non eseguiti. CI e verifica 
 ## CI (PR #2, commit `79c04bb`)
 13 job su 13 passati. `geometria` è stato rilanciato due volte: il mirror apt di Ubuntu scaricava 22 MB in oltre 14 minuti e il job finiva fuori tempo prima di avviare la prova. Nessuna soglia modificata.
 
+## Pubblicazione
+PR #2 unita in `main` (`fee38bd`) con 13 job su 13; versione 1.0.0 pubblicata su `monaco.margio.uk` il 2026-12-24. D1 di produzione creato in giurisdizione UE, migrazione applicata (4 tabelle, 4 indici).
+- Verificato sul sito: 200, header di sicurezza, 401 senza identificativo, 403 da altra origine, sorgente del Worker 404, gara avviata in Chromium senza errori, solo `monaco.margio.uk` contattato.
+- Emerso: cron rifiutato (limite di 5 per account, codice 10072) e `http` senza passaggio a `https`. Corretti nella 1.0.1.
+
+## Aggiunte nella 1.0.1
+- Richiesta del proprietario: anteprima dei link sui social. Generata con `node tools/social.cjs`.
+- Preparandola è emerso un difetto: un pixel non valido annerisce mezzo schermo attraverso il bloom. Fermato in `guardBloom`; 36 inquadrature di controllo senza macchie. **Non** individuato il materiale che genera il pixel.
+- Avvio, segnalato dal proprietario su iPhone. Misura con CPU rallentata 4 volte, viewport 390×763: prima un blocco di 923 ms **dopo** la fine dichiarata del caricamento; dopo la correzione nessun blocco oltre 250 ms in quella fase, durata totale circa uguale (3,1 → 3,0 s). Resta un blocco di circa 0,8 s mentre si costruiscono i palazzi, con l'animazione in movimento. Su iPhone vero: **non verificato**.
+- Suite completa sul ramo `fix/data-retention-without-cron`: 18 comandi (con `test:avvio`), tutti con uscita 0. Il controllo dei tipi era fallito sul primo commit del ramo ed è stato corretto nel successivo.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.

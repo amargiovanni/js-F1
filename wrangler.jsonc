@@ -11,6 +11,5 @@
     { "name": "RL", "namespace_id": "2401", "simple": { "limit": 30, "period": 60 } },
     { "name": "RL_READ", "namespace_id": "2402", "simple": { "limit": 120, "period": 60 } },
   ],
-  "triggers": { "crons": ["15 3 * * *"] },
   "observability": { "enabled": false },
 }

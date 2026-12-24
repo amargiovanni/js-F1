@@ -140,7 +140,7 @@ export async function buildWorld(scene, tr, W, step) {
     }
   };
 
-  await step(0.32, 'Stendo l’asfalto');
+  await step(0.27, 'Stendo l’asfalto');
   const asp = T.asphalt(),
     road = new Geo(),
     F = [
@@ -376,7 +376,7 @@ export async function buildWorld(scene, tr, W, step) {
   }
   add(kg.build(), flat({ map: kt, roughness: 0.55, side: 2 }, 2));
 
-  await step(0.38, 'Monto guard rail e reti');
+  await step(0.32, 'Monto guard rail e reti');
   // muretto + guard rail a tre onde
   const steel = std({ color: '#aeb4b8', metalness: 0.75, roughness: 0.42, side: 2, vertexColors: true }),
     ag = new Geo();
@@ -499,7 +499,7 @@ export async function buildWorld(scene, tr, W, step) {
   const concM = std({ map: conc, color: '#f2ece4', roughness: 0.9, side: 2 });
   add(sk.build(), concM);
 
-  await step(0.45, 'Modello terreno e costa');
+  await step(0.38, 'Modello terreno e costa');
   const tv = W.terrain.v,
     tg = new Geo();
   for (let i = 0; i < tv.length; i += 3) {
@@ -606,7 +606,7 @@ export async function buildWorld(scene, tr, W, step) {
   G.add(sea);
   upd.push((t) => (wt.value = t));
 
-  await step(0.55, 'Costruisco 1.885 palazzi veri');
+  await step(0.47, 'Costruisco 1.885 palazzi veri');
   const shop = new Geo(),
     irn = new Geo(),
     bal = new Geo(),
@@ -845,7 +845,7 @@ export async function buildWorld(scene, tr, W, step) {
   add(slab.build(), std({ vertexColors: true, roughness: 0.8, side: 2 }), true);
   add(glass.build(), std({ color: '#b9d3d8', roughness: 0.06, metalness: 0.2, transparent: true, opacity: 0.42, side: 2, depthWrite: false }), false, false);
 
-  await step(0.66, 'Scavo la galleria');
+  await step(0.56, 'Scavo la galleria');
   const [t0, t1] = W.tunnel,
     tw = 7.7,
     th = 5.4,
@@ -999,7 +999,7 @@ export async function buildWorld(scene, tr, W, step) {
     false,
   );
 
-  await step(0.74, 'Ormeggio gli yacht');
+  await step(0.63, 'Ormeggio gli yacht');
   const mkYacht = (big) => {
     const g = new Geo(),
       W_ = C.clone().set('#fbfbf8'),
@@ -1117,11 +1117,11 @@ export async function buildWorld(scene, tr, W, step) {
   instanced(G, mkYacht(false), ym, sy, 300);
   instanced(G, new THREE.CylinderGeometry(0.05, 0.08, 1, 5).translate(0, 0.5, 0), std({ color: '#ddd', metalness: 0.5, roughness: 0.3 }), ms, 300, false);
 
-  await step(0.8, 'Pianto palme e pini');
+  await step(0.68, 'Pianto palme e pini');
   forest(G, W.trees, tr);
   upd.push(natureTime);
 
-  await step(0.86, 'Riempio le tribune');
+  await step(0.73, 'Riempio le tribune');
   const sg = new Geo(),
     rows = 9,
     wc = C.clone().set('#d5d8da'),
