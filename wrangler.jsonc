@@ -1,0 +1,6 @@
+{
+  // Sito statico: Cloudflare serve solo la cartella public
+  "name": "js-f1",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" }
+}

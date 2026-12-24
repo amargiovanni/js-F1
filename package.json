@@ -1,0 +1,14 @@
+{
+  "name": "js-f1",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "npx --yes http-server public -p 8080 -c-1",
+    "test:fisica": "node test/lap_test.mjs",
+    "test:muri": "node test/fuzz.mjs",
+    "test:gara": "node test/gara.cjs race 1",
+    "test:geometria": "node test/geometria.cjs",
+    "test:touch": "node test/touch.cjs"
+  },
+  "devDependencies": { "playwright": "*", "three": "0.170.0" }
+}
