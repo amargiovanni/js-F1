@@ -1,5 +1,9 @@
 # Changelog
 
+## [Non rilasciato]
+
+- Corretto: con riflessi attivi le carrozzerie potevano diventare nere con un alone bianco, per esempio in gruppo sul traguardo. L'ombreggiatura della vernice usciva di scala sui triangoli visti di taglio e la mappa dei riflessi moltiplicava il pixel guasto; ora il valore è limitato e la mappa scarta i pixel non validi.
+
 ## [1.0.2] - 2026-12-24
 
 - Licenza MIT per il codice; i materiali di terzi mantengono la loro ([CREDITS.md](CREDITS.md)).

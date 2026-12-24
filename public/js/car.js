@@ -231,6 +231,7 @@ function livery(L, num, px) {
   );
 }
 export const inn = { value: 0 }; // 1 = visuale abitacolo: toglie la chiusura interna del modello
+// mk.r va limitato: sui triangoli visti di taglio la GPU lo estrapola ben oltre 1 e i riflessi finiscono fuori scala
 function paint(tx, weave, me) {
   const m = new THREE.MeshPhysicalMaterial({ roughness: 0.36, metalness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, side: 2, envMapIntensity: 1 });
   m.customProgramCacheKey = () => 'car' + !!me;
@@ -247,14 +248,17 @@ function paint(tx, weave, me) {
         '#include <map_fragment>',
         `vec3 an=abs(ln);float up=step(an.x*.95,max(an.y,an.z*.8)),lu=(lp.z+2.4)/5.6,sy=(1.08-lp.y)/4.2;vec2 su=(lp.z<-1.8?ln.x:lp.x)<0.?vec2(lu,1.-sy):vec2(1.-lu,1.-sy-1.1/4.2);vec3 L=texture2D(lv,mix(su,vec2(lu,1.-(3.2-lp.x*(ln.y<0.&&lp.z<-1.8?-1.:1.))/4.2),up)).rgb;
       cb=step(.5,mk.g);float fl=.135+.05*smoothstep(-.9,-2.,lp.z)+.13*smoothstep(.55,1.05,lp.z);cb=max(cb,step(lp.y,fl)*step(lp.z,1.45));cb=max(cb,step(.755,lp.y)*step(-.30,lp.z)*step(lp.z,1.15));cb=max(cb,step(.55,ln.y)*step(lp.y,.33)*step(lp.z,1.45));vec2 ck=vec2(lp.x/.225,(lp.z-.17)/.40);cb=max(cb,step(dot(ck,ck),1.)*step(.3,lp.y));cb=max(cb,step(.93,lp.y)*step(-.5,lp.z)*step(lp.z,.1));cb=max(cb,step(lp.y,.42)*step(lp.z,-1.86)*step(abs(lp.x),.45));
-      vec3 K=texture2D(wv,(an.y>an.x?lp.xz:lp.zy)*9.).rgb*.9;if(!gl_FrontFacing&&abs(lp.x)<.5&&lp.z>-.4&&lp.z<1.2){cb=1.;K*=.5;}${me ? 'if(inn>.5&&dot(ck,ck)<1.&&lp.y>.45&&lp.y<.76)discard;' : ''}diffuseColor.rgb=mix(L,K,cb)*mix(.55,1.,mk.r);`,
+      vec3 K=texture2D(wv,(an.y>an.x?lp.xz:lp.zy)*9.).rgb*.9;if(!gl_FrontFacing&&abs(lp.x)<.5&&lp.z>-.4&&lp.z<1.2){cb=1.;K*=.5;}${me ? 'if(inn>.5&&dot(ck,ck)<1.&&lp.y>.45&&lp.y<.76)discard;' : ''}diffuseColor.rgb=mix(L,K,cb)*mix(.55,1.,clamp(mk.r,0.,1.));`,
       )
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.42,cb);')
       .replace(
         '#include <lights_physical_fragment>',
         '#include <lights_physical_fragment>\nmaterial.clearcoat*=mix(1.,.35,cb);material.clearcoatRoughness=mix(material.clearcoatRoughness,.22,cb);',
       )
-      .replace('#include <aomap_fragment>', 'float ao_=mk.r;reflectedLight.indirectDiffuse*=ao_;reflectedLight.indirectSpecular*=ao_*ao_;clearcoatSpecularIndirect*=ao_*ao_;');
+      .replace(
+        '#include <aomap_fragment>',
+        'float ao_=clamp(mk.r,0.,1.);reflectedLight.indirectDiffuse*=ao_;reflectedLight.indirectSpecular*=ao_*ao_;clearcoatSpecularIndirect*=ao_*ao_;',
+      );
   };
   paints.push(m);
   return m;

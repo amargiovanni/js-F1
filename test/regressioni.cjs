@@ -90,6 +90,73 @@ const { open, check } = require('./lib.cjs'),
     await n.b.close();
   }
 
+  // riflessi: un pixel non valido accanto all'auto non deve entrare nella mappa che illumina le carrozzerie
+  for (const guard of [false, true]) {
+    const strip = async (r, u) => {
+      if (guard || (u.pathname !== '/js/car.js' && u.pathname !== '/js/post.js')) return false;
+      const src = fs.readFileSync(path.join(__dirname, '../public', u.pathname), 'utf8');
+      await r.fulfill({
+        contentType: 'text/javascript',
+        body: src.replaceAll('clamp(mk.r,0.,1.)', 'mk.r').replace('guardReflections((this.pm = new THREE.PMREMGenerator(app.R)))', '(this.pm = new THREE.PMREMGenerator(app.R))'),
+      });
+      return true;
+    };
+    const n = await open({ route: strip, viewport: { width: 320, height: 180 }, storage: { opt: { mode: 'race', q: 1, eng: 'spento' } } });
+    const bad = await n.p.evaluate(async () => {
+      const { probe } = await import('/js/post.js'),
+        THREE = await import('three');
+      const invalid = (rt, face) => {
+        const d = new Uint16Array(rt.width * rt.height * 4);
+        __g.R.setRenderTarget(null);
+        __g.R.readRenderTargetPixels(rt, 0, 0, rt.width, rt.height, d, face);
+        return d.reduce((k, v) => k + ((v & 0x7fff) >= 0x7c00 ? 1 : 0), 0);
+      };
+      // vernice con l'ombreggiatura estrapolata, come sui triangoli visti di taglio
+      let paint = null;
+      __g.rivals[0].m.root.traverse((o) => {
+        if (o.isMesh && o.geometry.attributes.msk) paint = o.material;
+      });
+      const g = new THREE.PlaneGeometry(2, 2),
+        s = new THREE.Scene(),
+        c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2),
+        t = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
+      g.setAttribute(
+        'msk',
+        new THREE.BufferAttribute(
+          new Float32Array(16).fill(1).map((_, i) => (i % 4 ? 0 : 2000)),
+          4,
+        ),
+      );
+      c.position.z = 1;
+      s.add(new THREE.Mesh(g, paint));
+      s.environment = __g.scene.environment;
+      __g.R.setRenderTarget(t);
+      __g.R.render(s, c);
+      const shade = invalid(t);
+      // un pixel non valido davanti alla sonda, qualunque sia la causa
+      const spot = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.ShaderMaterial({
+          uniforms: { z: { value: 0 } },
+          vertexShader: 'void main(){gl_Position=vec4(position.xy*.1,0.,1.);}',
+          fragmentShader: 'uniform float z;void main(){gl_FragColor=vec4(vec3(z/z),1.);}',
+          depthTest: false,
+          side: THREE.DoubleSide,
+        }),
+      );
+      spot.frustumCulled = false;
+      spot.renderOrder = 99;
+      __g.scene.add(spot);
+      for (let i = 0; i < 13; i++) probe.step();
+      return { shade, seen: invalid(probe.rt, 0), map: invalid(probe.pr) };
+    });
+    const label = guard ? 'con' : 'senza';
+    check(guard ? bad.shade === 0 : bad.shade > 0, `${label} protezione l’ombreggiatura estrapolata dà ${bad.shade} valori non validi`);
+    check(bad.seen > 0 && (guard ? bad.map === 0 : bad.map > 0), `${label} protezione un pixel non valido ne lascia ${bad.map} nella mappa dei riflessi`);
+    check(!guard || n.errors.length === 0, 'riflessi: nessun errore in console ' + n.errors.slice(0, 2).join(' | '));
+    await n.b.close();
+  }
+
   // anteprima dei link: immagine esistente, della misura dichiarata, abbastanza leggera per tutti
   const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8'),
     meta = (k) => html.match(new RegExp(`(?:property|name)="${k}" content="([^"]+)"`))?.[1],

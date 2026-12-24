@@ -64,6 +64,18 @@ export function guardBloom(bloom) {
   );
   m.needsUpdate = true;
 }
+/** Le auto si riflettono nella mappa che le illumina: un pixel non valido si moltiplicherebbe a ogni giro. Lo si scarta prima del filtro. */
+export function guardReflections(pm) {
+  pm.compileCubemapShader();
+  const m = pm._cubemapMaterial,
+    read = /gl_FragColor = (textureCube\( envMap,[^;]*);/;
+  if (!m || !read.test(m.fragmentShader)) throw new Error('riflessi: shader cambiato, rivedere guardReflections');
+  m.fragmentShader = m.fragmentShader.replace(
+    read,
+    'vec4 q=$1;uvec3 e=floatBitsToUint(q.rgb)&0x7f800000u;if(e.r==0x7f800000u||e.g==0x7f800000u||e.b==0x7f800000u)q=vec4(0.);gl_FragColor=vec4(min(q.rgb,vec3(200.)),1.);',
+  );
+  m.needsUpdate = true;
+}
 // Riflessi veri: una faccia di cubemap per fotogramma attorno all'auto, poi prefiltrata
 export const probe = {
   f: 0,
@@ -80,7 +92,7 @@ export const probe = {
     }
     this.rt = new THREE.WebGLCubeRenderTarget(sz, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
     this.cc = new THREE.CubeCamera(0.2, 700, this.rt);
-    this.pm = this.pm || new THREE.PMREMGenerator(app.R);
+    if (!this.pm) guardReflections((this.pm = new THREE.PMREMGenerator(app.R)));
     this.M = M;
     this.f = 0;
     this.first = true;
