@@ -1,0 +1,48 @@
+# Pubblica su Cloudflare quando esce una release (non per bozze e pre-release).
+# Segreti del repository: CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID, vedi README.
+# Se fallisce: correggere e usare «Re-run jobs» sulla stessa esecuzione.
+name: Deploy
+on:
+  release:
+    types: [released]
+permissions:
+  contents: read
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 24 }
+      - name: Il tag è su main e coincide con la versione
+        run: |
+          git merge-base --is-ancestor HEAD origin/main || { echo "::error::$TAG non è su main"; exit 1; }
+          v="v$(node -p "require('./package.json').version")"
+          [ "$v" = "$TAG" ] || { echo "::error::tag $TAG, package.json $v"; exit 1; }
+      - run: npm ci
+      - name: Migrazioni e pubblicazione
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::mancano i segreti Cloudflare, vedi README"; exit 1; }
+          npx --no-install wrangler d1 migrations apply js-f1 --remote
+          npx --no-install wrangler deploy
+      - name: Il sito serve i file di questa release
+        run: |
+          for i in $(seq 12); do
+            ok=1
+            for f in js/main.js js/car.js js/post.js; do
+              curl -fsS -m 20 "https://monaco.margio.uk/$f" | cmp -s - "public/$f" || ok=0
+            done
+            [ $ok = 1 ] && exit 0
+            sleep 10
+          done
+          echo "::error::il sito non serve ancora i file di $TAG"; exit 1
