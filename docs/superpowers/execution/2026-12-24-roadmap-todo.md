@@ -67,5 +67,8 @@ PR #3 unita (`c94bba5`) con 14 job su 14; tag e release `v1.0.1`; Worker version
 ## Licenza (1.0.2, 2026-12-24)
 Il titolare ha chiesto la MIT se compatibile. Controllati i materiali in CREDITS.md: MIT, CC0, CC BY 4.0, OFL 1.1 e ODbL convivono con codice MIT perché restano separati e con la propria licenza. Le licenze di f1-circuits e Terrain Tiles sono state lette alla fonte il 2026-12-24; le altre sono quelle già annotate nei crediti, non rilette.
 
+## Rilascio 1.0.2 (2026-12-24)
+Con il sì del proprietario: PR #5 unita (`2cd17c5`) con 15 job su 15; tag e release `v1.0.2`; Worker versione `55ea23cc`. `node --test` sull'intera cartella: 47 su 47. Sul sito: gara avviata in Chromium senza errori e senza altri host, informativa senza «bozza», crediti completi, immagine social 200, API senza identificativo 401.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.
