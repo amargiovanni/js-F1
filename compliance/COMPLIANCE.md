@@ -1,6 +1,6 @@
 # Stato per normativa
 
-**Bozza tecnica, da far rivedere. Non attesta conformità.** 2026-12-24, versione 1.0.2. Gioco gratuito, personale, senza pubblicità né pagamenti, repository pubblico. Fonti in [docs/research](../docs/research/2026-12-24-norme-e-cloudflare.md).
+**Bozza tecnica, da far rivedere. Non attesta conformità.** 2026-12-24, versione 1.0.3. Gioco gratuito, personale, senza pubblicità né pagamenti, repository pubblico. Fonti in [docs/research](../docs/research/2026-12-24-norme-e-cloudflare.md).
 
 | Norma | Stato | Motivo | Evidenze | Manca |
 |---|---|---|---|---|
