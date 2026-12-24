@@ -28,9 +28,14 @@ export class Sound {
   loop([a, d], g, gain) { const s = this.ctx.createBufferSource(); s.buffer = this.buf; s.loop = true; s.loopStart = a; s.loopEnd = a + d; s.connect(g); s.start(0, a + Math.random() * d); return { s, g }; }
   bank(on, off, to, me) {
     const c = this.ctx, out = this.G(0, to), lp = c.createBiquadFilter(), body = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; lp.Q.value = .4; body.type = 'lowshelf'; body.frequency.value = 190; body.gain.value = me ? 5 : 0; lp.connect(body); body.connect(out);
-    const mk = l => l.map(([r, a, d]) => ({ r, ...this.loop([a, d], this.G(0, lp)) })), O = mk(on), F = mk(off);
+    const mk = l => l.map(([r, a, d]) => ({ r, ...this.loop([a, d], this.G(0, lp)) })), O = mk(on), F = mk(off), I = (this.map.idle || []).map(([a, d]) => this.loop([a, d], this.G(0, lp))), tint = me ? 1 : .94 + Math.random() * .12; let hunt = 0, hv = 0;
     const mix = (L, rpm, v, t) => { const x = Math.log(rpm); L.forEach((q, i) => { const b = Math.log(q.r), a = i ? Math.log(L[i - 1].r) : -99, e = i < L.length - 1 ? Math.log(L[i + 1].r) : 99, g = cl(x < b ? (x - a) / (b - a) : (e - x) / (e - b), 0, 1); q.g.gain.setTargetAtTime(Math.sin(g * Math.PI / 2) * v, t, .018); q.s.playbackRate.setTargetAtTime(cl(rpm / q.r, .4, 2.4), t, .014); }); };
-    return { out, lp, set: (rpm, th, t) => { rpm = cl(rpm, 2600, 13200); mix(O, rpm, Math.sqrt(th), t); mix(F, rpm, Math.sqrt(1 - th) * .62, t); lp.frequency.setTargetAtTime(2600 + th * 9000 + rpm * .25, t, .04); } };
+    return { out, lp, set: (rpm, th, t) => {
+      // un motore non tiene mai i giri esatti: oscillazione lenta e casuale, ampia al minimo e appena percepibile in alto
+      hv += (Math.random() - .5) * .05 - hv * .12 - hunt * .02; hunt = cl(hunt + hv, -1, 1); const id = I.length ? cl((5600 - rpm) / 1100, 0, 1) * cl(1 - th * 3, 0, 1) : 0; rpm = cl(rpm, 2600, 13200) * (1 + hunt * .006);
+      const k = Math.cos(id * Math.PI / 2); mix(O, rpm, Math.sqrt(th) * k, t); mix(F, rpm, Math.sqrt(1 - th) * .62 * k, t); lp.frequency.setTargetAtTime(id > .5 ? 5200 : 2600 + th * 9000 + rpm * .25, t, .04);
+      I.forEach((q, i) => { q.g.gain.setTargetAtTime(Math.sin(id * Math.PI / 2) * (i ? .24 : .29) * (1 + hunt * .25), t, .05); q.s.playbackRate.setTargetAtTime(cl(rpm / 4200, .8, 1.35) * tint * (1 + hunt * (i ? .05 : .035)), t, .06); });
+    } };
   }
   update(o) {
     if (!this.ctx) return; const t = this.ctx.currentTime, s = (g, v, k = .05) => g.setTargetAtTime(v, t, k), v = o.v; this.gust += (Math.random() - .5) * .12 - this.gust * .03;

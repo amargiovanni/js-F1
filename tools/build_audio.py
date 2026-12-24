@@ -22,8 +22,8 @@ for j in range(S.shape[1] - 1, 0, -1): p.append(P[p[-1], j])
 F = np.convolve(np.pad(cand[p[::-1]], 6, 'edge'), np.ones(13) / 13, 'valid'); pk = J0 + int(F[J0:int(28 / t[1])].argmax()); print('scoppi Hz ogni 2 s', [int(F[min(len(F) - 1, int(s / t[1]))]) for s in range(0, 36, 2)], 'picco', round(F[pk]), 'a', round(t[pk], 1), 's')
 # ---- 2. modello fisico: V6 a 90 gradi, un solo turbo. Impulsi di scarico irregolari, condotti con riflessioni, turbolenza
 FIRE = np.array([0, 90, 240, 330, 480, 570]) / 720
-def synth(rpm, load_, n):
-    N = n * 4; sr = SR * 4; cyc = 120 / rpm * sr; q = np.zeros(N); amp = rng.normal(1, .05, 6) * [1, .93, 1.05, .96, 1.03, .92]; nc = int(round(N / cyc)); jit = rng.normal(0, .0016, (nc, 6)); ja = 1 + rng.normal(0, .05 if load_ else .22, (nc, 6)); W = int(sr * .0016 * min(1, 9000 / rpm) + 40); a = np.arange(W) / W; pulse = (1 - np.exp(-a * 26)) * np.exp(-a * 5.2) * (1 - a)
+def synth(rpm, load_, n, rough=0):
+    N = n * 4; sr = SR * 4; cyc = 120 / rpm * sr; q = np.zeros(N); amp = rng.normal(1, .05, 6) * [1, .93, 1.05, .96, 1.03, .92]; nc = int(round(N / cyc)); jit = rng.normal(0, .0016 + rough * .009, (nc, 6)); ja = 1 + rng.normal(0, .05 if load_ else .22, (nc, 6)); ja = ja * np.where(rng.random((nc, 6)) < rough * .10, rng.uniform(.1, 1.9, (nc, 6)), 1) + rough * .3 * rng.normal(0, 1, (nc, 1)); W = int(sr * .0016 * min(1, 9000 / rpm) + 40); a = np.arange(W) / W; pulse = (1 - np.exp(-a * 26)) * np.exp(-a * 5.2) * (1 - a)
     for c in range(nc):
         for k in range(6): i = int((c + FIRE[k] + jit[c, k]) * cyc) % N; q[(i + np.arange(W)) % N] += pulse * amp[k] * ja[c, k]
     turb = rng.normal(0, 1, N); turb = np.real(np.fft.ifft(np.fft.fft(turb) * (1 / (1 + (np.abs(np.fft.fftfreq(N, 1 / sr)) / 7000) ** 2)))); q = q + turb * q * (.8 if load_ else .5)
@@ -49,6 +49,11 @@ for key, rp in (('on', np.geomspace(4000, 12800, 11)), ('off', np.geomspace(4000
         n = round(.95 * r / 240) * 240 / r * SR; n = int(round(n)); on = key == 'on'; a = real(r, on, n); b = synth(r, on, n); y = match(a * .80 + b * (.62 if on else .40), .75); y = y / rms(y) * .16; y = np.tanh(y * 1.5) / 1.5; meta[key].append([round(float(r), 1)] + put(y)); bank[key, round(float(r), 1)] = y
 # ---- 5. effetti
 def ring(y, n, m): w = np.sin(np.linspace(0, np.pi / 2, m)); o = y[:n].copy(); o[:m] = y[:m] * w + y[n:n + m] * np.sqrt(1 - w * w); return o
+# minimo: coda della registrazione vera (motore che gira al banco) e strato sintetico zoppicante, di durate diverse perche' insieme non si ripetano
+def rate(y, k): return np.interp(np.arange(int(len(y) / k)) * k, np.arange(len(y)), y)
+def soft(y, v): y = hp(y, 45); e = np.sqrt(np.convolve(np.pad(y * y, 6000, 'reflect'), np.ones(12001) / 12001, 'valid') + 1e-9); return y / e ** .7 / rms(y / e ** .7) * v
+r1 = soft(rate(load(496171, 28.7, 6.6), 1.36), .13); m = int(.7 * SR); meta['idle'] = [put(np.tanh(ring(r1, len(r1) - m, m) * 1.6) / 1.6)]
+n = int(round(5.7 * 3300 / 120) * 120 / 3300 * SR); r2 = synth(3300, False, n, 1.); meta['idle'].append(put(np.tanh(soft(np.fft.irfft(np.fft.rfft(r2) / (1 + (np.fft.rfftfreq(n, 1 / SR) / 2600) ** 2), n), .13) * 1.6) / 1.6))
 nrm = lambda y, v: y / np.abs(y).max() * v
 def fade(y, a=.004, b=.15): y = y.copy(); i, j = int(a * SR), int(b * SR); y[:i] *= np.linspace(0, 1, i); y[-j:] *= np.linspace(1, 0, j) ** 2; return y
 def flat(y, w=4001): return y / np.sqrt(np.convolve(y * y, np.ones(w) / w, 'same') + 1e-7)
