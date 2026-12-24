@@ -1,0 +1,6 @@
+public/vendor
+public/tex
+public/world.json
+tools/data
+node_modules
+package-lock.json

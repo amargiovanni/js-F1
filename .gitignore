@@ -4,3 +4,4 @@ node_modules
 /*.png
 /test/*.png
 .DS_Store
+.wrangler

@@ -10,7 +10,8 @@
 | Spettatori | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox), © 2020 Microsoft, resi in immagini | MIT |
 | Cielo, alberi, materiali | [Poly Haven](https://polyhaven.com) | CC0 |
 | Suoni | Freesound | CC0 |
-| Motore 3D | [three.js](https://threejs.org) 0.170.0 | MIT |
+| Motore 3D | [three.js](https://threejs.org) 0.170.0, copia in `public/vendor/three` | MIT ([testo](public/vendor/three/LICENSE)) |
+| Caratteri | Saira e Saira Condensed, © The Saira Project Authors, copia in `public/vendor/fonts` | SIL OFL 1.1 ([testo](public/vendor/fonts/OFL.txt)) |
 
 Piloti, squadre e marchi nel gioco sono inventati. Gioco non ufficiale, senza legami con la Formula 1 o l'Automobile Club de Monaco.
 

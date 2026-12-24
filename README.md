@@ -4,6 +4,8 @@
 
 **Una monoposto, il circuito cittadino di Monte Carlo e sette avversari. Tutto nel browser.**
 
+### ▶ [Gioca su monaco.margio.uk](https://monaco.margio.uk)
+
 [![Test](https://github.com/amargiovanni/js-F1/actions/workflows/test.yml/badge.svg)](https://github.com/amargiovanni/js-F1/actions/workflows/test.yml)
 ![three.js](https://img.shields.io/badge/three.js-0.170.0-000?logo=threedotjs&logoColor=white)
 ![WebGL 2](https://img.shields.io/badge/WebGL-2-990000?logo=webgl&logoColor=white)
@@ -30,13 +32,33 @@ Palazzi, porto, galleria e 19 curve ricostruiti da dati aperti. Da Sainte-Dévot
 | ![Vista dall'abitacolo con volante e halo](docs/img/abitacolo.jpg) | ![Vista T-cam in salita a Beau Rivage](docs/img/tcam.jpg) |
 | **Abitacolo**, halo e display sul volante | **T-cam**, su per Beau Rivage |
 
+## Per farne una droga
+
+| | |
+|:-:|:-:|
+| ![Safety car dopo un incidente in simulazione](docs/img/incidente.jpg) | ![Il replay ripreso dall’elicottero](docs/img/replay.jpg) |
+| **Incidenti veri** e safety car, in simulazione | **Replay** da regia TV |
+| ![In gara: punti del bacio al guard rail e la nemesi via radio](docs/img/sfide.jpg) | ![La griglia delle 19 curve con le medaglie](docs/img/curve.jpg) |
+| **Bacio al guard rail** e **nemesi** | **Le 19 curve**, a medaglie |
+
+- 🧱 **Bacio al guard rail**: punti per ogni muro sfiorato, moltiplicatore che cresce, un tocco azzera
+- 🟣 **Settori** viola e verdi con tempo ideale
+- 🥇 **Le 19 curve**: una prova secca per curva, bronzo, argento e oro, ripartenza immediata
+- 😈 **La nemesi**: un avversario appena più veloce di te, che ricorda i sorpassi e te li rinfaccia
+- 🎙️ **Ingegnere di pista**: legge i tuoi punti di frenata veri
+- 🧰 **Garage**: livree, caschi e numeri si sbloccano guidando, mai pagando
+- 👻 **Fantasma via link**: mandi il tuo giro, l’amico corre contro la tua auto trasparente
+- 📅 **Sfida del giorno**: stessa curva per tutti, tre tentativi, classifica e serie
+- 🏆 **Lega tra amici**: un link, una settimana, una classifica
+- 🎬 **Replay TV** e **clip verticale** dei 10 secondi migliori, registrata solo sul tuo dispositivo
+
 ## Cosa c'è dentro
 
 - 🏎️ **Gara** di 3 giri contro 7 avversari (Tranquilli, Tosti, Spietati) o **giro lanciato** contro il tuo record
-- 🧲 **Fisica a quattro ruote**: temperatura gomme, scia, boost ERS, danni all'ala anteriore
+- 🧲 **Fisica a quattro ruote**: temperatura gomme, scia, boost ERS, danni
 - 🛟 **Aiuti** (ABS, trazione, controsterzo) oppure **simulazione**, con cambio automatico o manuale
-- 🎥 **Cinque telecamere**: inseguimento, T-cam, abitacolo, muso, regia TV
-- ⏱️ Classifica in diretta, distacco dal giro migliore, minimappa e nomi delle curve
+- 💥 Solo in simulazione: ala che vola, sospensione piegata, forature, detriti, safety car, riparazione ai box
+- 🎥 Cinque telecamere in pista, più teleobiettivo ed elicottero nel replay
 - 🔊 Motore, gomme, cordoli, riverbero in galleria e pubblico
 - 🎮 Tastiera, touch, gamepad con vibrazione, volante con taratura guidata
 - ⚙️ Tre livelli di grafica, che scendono da soli se il dispositivo fatica
@@ -46,10 +68,16 @@ Palazzi, porto, galleria e 19 curve ricostruiti da dati aperti. Da Sainte-Dévot
 ```sh
 git clone https://github.com/amargiovanni/js-F1.git
 cd js-F1
-npm run dev      # http://localhost:8080
+npm ci
+npm run dev      # http://localhost:8080, solo il gioco
 ```
 
-Servono Node, un browser con **WebGL 2** e la rete: `npm run dev` scarica `http-server` la prima volta, e il gioco carica three.js da jsDelivr e i font da Google Fonts.
+Servono Node 24 o successivo e un browser con **WebGL 2**. three.js e i font sono nel repository: il gioco non contatta server di terzi. Per le sfide online in locale:
+
+```sh
+npx wrangler d1 migrations apply js-f1 --local
+npx wrangler dev
+```
 
 ## Comandi
 
@@ -74,12 +102,14 @@ Servono Node, un browser con **WebGL 2** e la rete: `npm run dev` scarica `http-
 
 | Percorso | Contenuto |
 |---|---|
-| `public/js/main.js` | ciclo di gioco, telecamere, interfaccia |
+| `public/js/main.js` | avvio e ciclo di gioco |
+| `public/js/race.js` · `camera.js` · `input.js` | gara · telecamere · comandi |
 | `public/js/physics.js` · `track.js` | fisica a quattro ruote · tracciato e muri |
+| `public/js/logic.js` | regole pure, condivise col server |
+| `public/js/challenge.js` · `crash.js` · `replay.js` · `online.js` | sfide · incidenti · replay e clip · parte online |
 | `public/js/world.js` · `nature.js` · `car.js` | città · pubblico e alberi · auto |
-| `public/js/pad.js` · `menu.js` · `audio.js` | gamepad, volanti, vibrazione · schermate · suoni |
-| `public/tex/` · `public/world.json` | immagini, modelli e audio pronti · mappa generata |
-| `tools/` | script che generano mappa, modelli, pubblico, alberi e audio |
+| `worker/index.js` · `migrations/` | API (Cloudflare Worker) · database D1 |
+| `tools/` | script che generano mappa, modelli, pubblico, alberi, audio e copiano three.js |
 | `test/` | prove automatiche |
 
 ### Test
@@ -88,22 +118,34 @@ Servono Node, un browser con **WebGL 2** e la rete: `npm run dev` scarica `http-
 npm ci
 npx playwright install chromium
 
-npm run test:fisica     # giri di riferimento        (solo Node)
-npm run test:muri       # fuzz contro i muri         (solo Node)
-npm run test:gara       # gara completa              (Chromium)
-npm run test:geometria  # geometria della città      (Chromium)
-npm run test:touch      # comandi touch              (Chromium)
-npm run test:gamepad    # gamepad e volante simulati (Chromium)
-npm run test:retro      # retromarcia senza errori    (Chromium)
+npm run test:tipi        # tipi JSDoc
+npm run test:formato     # Prettier
+npm run test:logica      # regole, danni, server e migrazioni
+npm run test:fisica      # giri di riferimento
+npm run test:muri        # fuzz contro i muri
+# in Chromium:
+for t in gara geometria touch gamepad retro abitacolo sfide incidenti replay online accessibilita regressioni; do npm run test:$t; done
 ```
 
 ### Deploy su Cloudflare
 
-`wrangler.jsonc` pubblica la cartella `public` come sito statico. Collegando il repo a Cloudflare: nessun comando di build, comando di deploy `npx wrangler deploy`, branch di produzione `main`.
+```sh
+npx wrangler d1 migrations apply js-f1 --remote
+npx wrangler deploy
+```
+
+`wrangler.jsonc` pubblica `public/` come sito statico e il Worker sulle sole rotte `/api/*`, su `monaco.margio.uk`. Per annullare il database: `migrations/down/`.
 
 ## Limiti noti
 
 - Gamepad e volanti sono provati solo con dispositivi simulati nei test.
+- I tempi delle classifiche sono dichiarati dal browser: il server controlla solo che siano plausibili.
+- Voce, audio e condivisione della clip non sono stati provati su dispositivi veri.
+- La sfida del giorno cambia curva, non meteo.
+
+## Documenti
+
+[Progetto](docs/superpowers/specs/2026-12-24-roadmap-todo-design.md) · [piano](docs/superpowers/plans/2026-12-24-roadmap-todo.md) · [esecuzione e prove](docs/superpowers/execution/2026-12-24-roadmap-todo.md) · [sicurezza](docs/security.md) · [segnalare una vulnerabilità](SECURITY.md) · [conformità](compliance/COMPLIANCE.md) · [decisioni](docs/adr/)
 
 Cosa arriva dopo è in [TODO.md](TODO.md); le modifiche in [CHANGELOG.md](CHANGELOG.md).
 

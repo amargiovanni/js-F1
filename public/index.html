@@ -3,8 +3,7 @@
 <title>Giro di Monaco</title>
 <meta name="claude:search" content="Simulatore di guida 3D nel browser: una monoposto sul circuito cittadino di Monaco, con i palazzi reali, il porto, la galleria e le 19 curve. Gara di tre giri contro sette avversari o giro cronometrato, cinque telecamere; si guida con tastiera, touch, gamepad con vibrazione o volante. Racing game, formula, Monte Carlo, grand prix.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--red:#c4101f;--sea:#0a2338;--ink:#fff;--dim:#c9d6e0;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -24,7 +23,7 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;color:var(--dim);fon
 #menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(to top,rgba(5,14,24,.94),rgba(5,14,24,.62) 20%,rgba(5,14,24,0) 44%)}
 #menu nav{display:flex;justify-content:flex-end;gap:2px;padding:calc(14px + var(--t)) calc(24px + var(--r)) 0 calc(24px + var(--l))}#menu nav button{background:rgba(7,22,37,.72)}#menu nav button:hover{background:rgba(7,22,37,.95)}
 #foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end;padding:0 calc(32px + var(--r)) calc(26px + var(--b)) calc(32px + var(--l))}
-#pick{display:grid;gap:10px;max-width:620px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:2px}.modes button{display:grid;gap:5px;justify-items:start;align-content:center;min-height:84px;text-align:left;padding:10px 18px;background:rgba(7,22,37,.8);font-weight:500;font-size:15px}.modes b{font-size:34px}.modes button>span{color:var(--dim)}.modes [aria-pressed=true]{background:#fff;color:var(--sea)}.modes [aria-pressed=true]>span{color:#38516a}#diffs button{background:rgba(7,22,37,.8)}#diffs [aria-pressed=true]{background:#fff}#diffs.off{visibility:hidden}
+#pick{display:grid;gap:10px;max-width:760px}.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}.modes button{display:grid;gap:5px;justify-items:start;align-content:center;min-height:84px;text-align:left;padding:10px 18px;background:rgba(7,22,37,.8);font-weight:500;font-size:15px}.modes b{font-size:34px}.modes button>span{color:var(--dim)}.modes [aria-pressed=true]{background:#fff;color:var(--sea)}.modes [aria-pressed=true]>span{color:#38516a}#diffs button{background:rgba(7,22,37,.8)}#diffs [aria-pressed=true]{background:#fff}#diffs.off{visibility:hidden}
 #play{position:relative;align-self:end;font-size:clamp(46px,6vw,84px);min-height:0;padding:.36em .62em .40em;clip-path:polygon(.24em 0,100% 0,calc(100% - .24em) 100%,0 100%);transition:padding .2s}#play:hover,#play:focus-visible{padding-inline:.8em;outline:0;background:#ec1c2f}#play:focus-visible{box-shadow:inset 0 0 0 4px #fff}
 #hint{grid-column:1/3;margin:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;color:var(--dim);font-size:15px}#hint span{margin-right:12px}
 kbd{flex:none;font:600 14px/1 Saira,Arial,sans-serif;color:var(--sea);background:#fff;border-radius:4px;padding:5px 8px;white-space:nowrap;box-shadow:0 2px 0 #9fb0bd}
@@ -56,23 +55,41 @@ small{font-size:13px;color:var(--dim)}small a{color:#fff}
 #tyres{display:grid;grid-template-columns:8px 8px;gap:3px}#tyres i{height:11px;border-radius:2px;background:#6aa5e0}
 @media(max-width:760px),(max-height:480px){#tl{width:150px}#tower li{padding:1px 8px;font-size:13px}#tower li:nth-child(n+6):not(.me){display:none}#tr{width:150px}#cur{font-size:28px}#tr dl{font-size:13px}#corner{font-size:26px;bottom:auto;top:30%}#lights i{width:30px;height:30px}.panel{padding:20px 20px 20px calc(20px + var(--l));gap:14px}.panel h1{font-size:46px}}
 @media(min-width:641px){svg.dev+.acts{display:none}}@media(max-width:640px){.labs{display:none}svg.dev{max-height:32vh}.acts{grid-template-columns:1fr 1fr}.acts.tx{grid-template-columns:1fr}
-#menu nav{justify-content:space-between;padding-inline:12px}#menu nav button{flex:1;padding:0 6px;font-size:14px}#full{display:none}#foot{grid-template-columns:minmax(0,1fr);padding:0 14px calc(16px + var(--b));gap:10px}.modes button{min-height:70px;padding:8px 12px;font-size:14px}.modes b{font-size:27px}#play{align-self:stretch;font-size:50px}#hint{grid-column:1;font-size:14px;justify-content:center}.in{padding-inline:16px}}
+#menu nav{justify-content:space-between;flex-wrap:wrap;padding-inline:12px}#menu nav button{flex:1 1 30%;padding:0 4px;font-size:13px}#full{display:none}#foot{grid-template-columns:minmax(0,1fr);padding:0 14px calc(16px + var(--b));gap:10px}.modes{grid-template-columns:1fr 1fr}.modes button{min-height:58px;padding:6px 10px;font-size:13px}.modes b{font-size:23px}#play{align-self:stretch;font-size:50px}#hint{grid-column:1;font-size:14px;justify-content:center}.in{padding-inline:16px}}
 @media(max-height:480px){#foot{gap:8px 20px;padding-bottom:calc(10px + var(--b))}.modes button{min-height:52px;padding:6px 14px;gap:2px}.modes b{font-size:24px}#pick{gap:4px}#menu nav{padding-top:8px}#hint{display:none}#board{min-height:0}}
 @media(pointer:coarse){#dash{right:50%;transform:translateX(50%);bottom:calc(8px + var(--b));width:200px;padding:6px 10px}#gear{font-size:48px}#kmh{font-size:36px}.bar{height:40px}#map{width:92px;height:108px;bottom:auto;top:calc(190px + var(--t))}}
 @media(pointer:coarse) and (orientation:landscape){#dash{bottom:calc(12px + var(--b));width:min(360px,calc(100vw - 390px - var(--l) - var(--r)));padding:6px 10px;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;align-items:center}#leds{grid-column:1/3;margin:0}#ersb{margin:0}#dmg{position:absolute;right:10px;bottom:100%;padding-bottom:3px}#dm{grid-template-columns:28px 1fr 8px 8px}#gear{font-size:32px}#kmh{font-size:26px}#dm small{display:none}.bar{height:26px}#corner{top:36%}}
 @media(pointer:coarse) and (orientation:portrait){#dash{left:calc(14px + var(--l));right:calc(14px + var(--r));transform:none;width:auto;bottom:calc(194px + var(--b));padding:7px 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:center}#leds{grid-column:1/3;margin:0}#ersb{margin:0}#dmg{position:absolute;right:12px;bottom:100%;padding-bottom:4px}#dm{grid-template-columns:34px 1fr 10px 10px}#gear{font-size:40px}#kmh{font-size:32px}#dm small{display:inline;margin-left:4px}.bar{height:32px}#corner{top:calc(160px + var(--t));left:120px;right:10px;font-size:24px}}
 @media(pointer:coarse) and (max-height:480px){#map{display:none}#tower li:nth-child(n+4):not(.me){display:none}}
-@media(prefers-reduced-motion:reduce){#corner,#toast,#play{transition:none}.fin{animation:none!important}}
+#sectors{display:flex;gap:3px;margin:4px 0}#sectors i{flex:1;height:6px;background:rgba(255,255,255,.16)}#sectors .viola{background:#b14cff}#sectors .verde{background:#2be07a}#sectors .giallo{background:#ffce3a}
+#flag{right:calc(16px + var(--r));top:calc(200px + var(--t));padding:6px 14px;font-size:24px;background:#ffd21c;color:#10140c;text-shadow:none}
+@media(pointer:coarse){#flag{right:50%;transform:translateX(50%);top:calc(64px + var(--t));font-size:18px}}
+#replay{position:fixed;z-index:4;left:0;right:0;bottom:0;padding:12px calc(16px + var(--r)) calc(14px + var(--b)) calc(16px + var(--l));display:grid;gap:10px;justify-items:center;background:linear-gradient(to top,rgba(5,14,24,.85),transparent)}#replay .row{justify-content:center}#replay button{background:rgba(7,22,37,.78)}#replay [aria-pressed=true]{background:#fff;color:var(--sea)}
+#rtrack{width:min(640px,100%);height:4px;background:rgba(255,255,255,.2)}#rbar{display:block;height:100%;width:0;background:var(--red)}
+#clipping{position:fixed;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:10px;background:rgba(5,14,24,.95)}#clipcanvas{height:min(70vh,640px);width:auto;max-width:92vw;object-fit:contain}
+#clipvideo{justify-self:center;max-height:62vh;max-width:100%}a.go{display:grid;place-items:center;text-decoration:none;color:#fff;flex:1}
+#rivalbar{align-self:center;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:auto 16px 12px;padding:8px 14px;background:rgba(7,22,37,.86);border-left:4px solid var(--red)}
+.card{display:flex;flex-direction:column;gap:10px;align-items:stretch;background:rgba(255,255,255,.05);padding:14px}.card h3,#onboardh{margin:0;font:italic 800 24px/1 "Saira Condensed",Arial,sans-serif}.card p{margin:0;color:var(--dim);flex:1}.card .go{position:static;min-height:52px;font-size:22px}#onmsg{margin:0;min-height:1.4em}#onlink{font:600 15px/1 Saira,Arial,sans-serif;padding:10px;width:100%;-webkit-user-select:all;user-select:all}
+#onboard{margin:0;padding:0;list-style:none;counter-reset:p}#onboard li{display:flex;gap:12px;padding:6px 10px;counter-increment:p;border-bottom:1px solid rgba(255,255,255,.14)}#onboard li:before{content:counter(p);width:1.6em;font-weight:600}#onboard li span{margin-left:auto;font-variant-numeric:tabular-nums}#onboard .me{background:var(--red)}
+details{color:var(--dim)}details a{color:#fff}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:#fff}
+#kiss{left:50%;bottom:calc(96px + var(--b));transform:translateX(-50%);font-size:30px;white-space:nowrap;color:#ffd21c}
+#radio{left:calc(16px + var(--l));top:46%;max-width:min(340px,70vw);padding:10px 14px;border-left:4px solid var(--red);opacity:0;transition:opacity .25s}#radio.on{opacity:1}#radio b{display:block;color:#ff8a94}
+#gitems{display:grid;gap:14px}#gitems button{display:flex;gap:9px;align-items:center}#gitems i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}#gitems [aria-pressed=true]{background:#fff;color:var(--sea)}button:disabled{opacity:.55;cursor:default}
+#cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}#cgrid button{display:grid;gap:4px;justify-items:start;text-align:left;padding:10px 14px;min-height:62px}#cgrid span{color:var(--dim);font-size:14px}#cgrid .oro{box-shadow:inset 4px 0 #e2b93b}#cgrid .argento{box-shadow:inset 4px 0 #cfd8df}#cgrid .bronzo{box-shadow:inset 4px 0 #c07a42}
+@media(max-width:760px),(max-height:480px){#kiss{font-size:22px;bottom:auto;top:44%}#radio{top:auto;bottom:36%;font-size:14px}}
+@media(pointer:coarse) and (max-height:480px){#radio{top:calc(8px + var(--t));bottom:auto;left:calc(176px + var(--l));right:calc(176px + var(--r));max-width:none;font-size:13px;padding:6px 10px}#radio b{display:inline}#kiss{top:auto;bottom:calc(84px + var(--b));font-size:20px}}
+@media(prefers-reduced-motion:reduce){#radio,#corner,#toast,#play{transition:none}.fin{animation:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
 <canvas id="gl" aria-label="Scena di gioco 3D"></canvas>
 <div id="load"><h1>Giro di Monaco</h1><div><i id="bar"></i></div><p id="msg">Avvio</p></div>
 <section id="menu" hidden>
 <h1 class="sr">Giro di Monaco</h1>
-<nav><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button id="mute">Audio acceso</button><button id="full">Schermo intero</button></nav>
+<nav><button data-open="online">Sfide online</button><button data-open="garage">Garage</button><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button id="mute">Audio acceso</button><button id="full">Schermo intero</button></nav>
+<div id="rivalbar" hidden><b id="rivaltext"></b><button id="rivaloff">Togli il fantasma</button></div>
 <div id="foot">
-<div id="pick"><div class="modes"><button data-o="mode" data-v='"race"'><b class="n">Gara</b><span>3 giri, 7 avversari</span></button><button data-o="mode" data-v='"time"'><b class="n">Giro lanciato</b><span>Record <span id="mybest"></span></span></button></div>
+<div id="pick"><div class="modes"><button data-o="mode" data-v='"race"'><b class="n">Gara</b><span>3 giri, 7 avversari</span></button><button data-o="mode" data-v='"time"'><b class="n">Giro lanciato</b><span>Record <span id="mybest"></span></span></button><button data-o="mode" data-v='"corner"'><b class="n">Le 19 curve</b><span>Una alla volta, a medaglie</span></button><button data-o="mode" data-v='"daily"'><b class="n">Sfida del giorno</b><span>Tre tentativi, uguale per tutti</span></button></div>
 <div class="seg" id="diffs" role="group" aria-label="Avversari"><button data-o="diff" data-v="0">Tranquilli</button><button data-o="diff" data-v="1">Tosti</button><button data-o="diff" data-v="2">Spietati</button></div></div>
 <button class="go" id="play">In pista</button>
 <p id="hint"></p>
@@ -91,21 +108,55 @@ small{font-size:13px;color:var(--dim)}small a{color:#fff}
 <fieldset><legend>Cambio</legend><div class="seg"><button data-o="auto" data-v="true">Automatico</button><button data-o="auto" data-v="false">Manuale</button></div></fieldset>
 <fieldset><legend>Grafica</legend><div class="seg"><button data-o="q" data-v="0">Leggera</button><button data-o="q" data-v="1">Media</button><button data-o="q" data-v="2">Alta</button></div></fieldset>
 <fieldset><legend>Vibrazione</legend><div class="seg"><button data-vib="0">Spenta</button><button data-vib="0.6">Leggera</button><button data-vib="1">Media</button><button data-vib="1.6">Forte</button></div></fieldset>
+<fieldset><legend>Ingegnere di pista</legend><div class="seg"><button data-o="eng" data-v='"voce"'>Voce</button><button data-o="eng" data-v='"testo"'>Solo testo</button><button data-o="eng" data-v='"spento"'>Spento</button></div></fieldset>
 <label for="sens">Sensibilità levetta <output id="sensv"></output><input id="sens" type="range" min="0.6" max="1.6" step="0.1"></label>
 <label for="dz">Zona morta levetta <output id="dzv"></output><input id="dz" type="range" min="0" max="0.25" step="0.01"></label>
 <label for="rot">Giro del volante, da un estremo all’altro <output id="rotv"></output><input id="rot" type="range" min="1" max="4" step="0.25"></label>
 </div><small>Edifici, costa e alberi: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Rilievi: Terrain Tiles. Tracciato: bacinger/f1-circuits. Auto: <a href="https://sketchfab.com/3d-models/47bd9f66d55141958e09b7c75edfdab4">F1 2022 concept car</a> di The_3D_Dude, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modificata. Fronde: <a href="https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f">Date Palm</a> di evolveduk, CC BY 4.0, rielaborate. Spettatori: Microsoft Rocketbox (MIT). Cielo, alberi e materiali: Poly Haven. Suoni: Freesound (CC0). Piloti e marchi sono inventati; gioco non ufficiale.</small>
 </div></section>
+<section class="sheet" id="garage" role="dialog" aria-modal="true" aria-labelledby="garageh" hidden><div class="in">
+<header><h2 id="garageh">Garage</h2><button class="close">Chiudi</button></header>
+<p id="gstats"></p><div id="gitems"></div><small>Si sblocca solo guidando. Niente si compra.</small>
+</div></section>
+<section class="sheet" id="corners" role="dialog" aria-modal="true" aria-labelledby="cornersh" hidden><div class="in">
+<header><h2 id="cornersh">Le 19 curve</h2><button class="close">Chiudi</button></header>
+<div id="cgrid"></div>
+</div></section>
+<section class="sheet" id="online" role="dialog" aria-modal="true" aria-labelledby="onlineh" hidden><div class="in">
+<header><h2 id="onlineh">Sfide online</h2><button class="close">Chiudi</button></header>
+<p id="onmsg" role="status"></p><input id="onlink" type="text" readonly aria-label="Link da mandare" hidden>
+<div class="cols">
+<div class="card"><h3>Sfida del giorno</h3><p id="dtext">Carico…</p><button class="go" id="dgo" disabled>Parti</button></div>
+<div class="card"><h3>Il tuo fantasma</h3><p id="gtext"></p><button id="gsend">Manda la sfida</button></div>
+<div class="card"><h3>Lega tra amici</h3><p id="ltext"></p><div class="row"><button id="lcreate">Crea una lega</button><button id="ljoin" hidden>Entra</button><button id="lshare" hidden>Copia il link</button><button id="lleave" hidden>Esci</button></div></div>
+</div>
+<h3 id="onboardh"></h3><ol id="onboard"></ol>
+<details><summary>Cosa resta sul server (informativa, bozza)</summary>
+<p>Solo se usi queste sfide. Il browser crea un identificativo casuale; il server ne conserva un’impronta, il nome da pilota che genera lui, i tempi e, se mandi un fantasma, la traiettoria del giro. Nessun nome, email o account. L’indirizzo IP serve a limitare le richieste e non viene salvato dal gioco. Si cancella da solo: classifiche del giorno dopo 30 giorni, fantasmi e leghe dopo 90. Titolare è l’autore del gioco, contattabile dalle <a href="https://github.com/amargiovanni/js-F1/issues">segnalazioni su GitHub</a>; l’infrastruttura è di Cloudflare. Chi ha il link di una lega o di un fantasma lo vede. Base giuridica: fornire il servizio che chiedi (art. 6.1.b GDPR) e, per il limite di richieste, difenderlo dagli abusi (art. 6.1.f). Puoi chiedere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità, e reclamare al Garante per la protezione dei dati personali. Il pulsante qui sotto cancella subito.</p>
+<button id="forget">Cancella i miei dati</button></details>
+</div></section>
 <div id="hud" hidden>
 <div id="tl"><div id="head"><span id="lapn"></span><span id="pos" class="n"></span></div><ol id="tower" class="box"></ol></div>
-<div id="tr" class="box"><div id="cur" class="n">0:00.000</div><div id="delta" class="n"></div><dl><dt>Ultimo</dt><dd id="last"></dd><dt>Record</dt><dd id="best"></dd></dl></div>
+<div id="tr" class="box"><div id="cur" class="n">0:00.000</div><div id="delta" class="n"></div><div id="sectors" aria-hidden="true"><i></i><i></i><i></i></div><dl><dt>Ultimo</dt><dd id="last"></dd><dt>Record</dt><dd id="best"></dd><dt>Ideale</dt><dd id="ideal"></dd></dl></div>
 <canvas id="map" width="340" height="400"></canvas>
 <div id="corner" class="n"></div>
+<div id="kiss" class="n"></div><div id="radio" class="box" role="status"></div>
 <div id="dash" class="box"><div id="leds"></div><div id="dm"><span id="gear" class="n">N</span><span><span id="kmh" class="n">0</span><small>km/h</small></span><span class="bar"><i id="br"></i></span><span class="bar"><i id="th"></i></span></div><div id="ersb">ERS<div><i id="ers"></i></div><span id="tyres" title="Temperatura gomme"><i></i><i></i><i></i><i></i></span></div><div id="dmg"></div></div>
-<div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="wrong" class="n" hidden>Contromano</div><div id="toast" role="status"></div>
+<div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="wrong" class="n" hidden>Contromano</div><div id="flag" class="n" hidden>Safety car</div><div id="toast" role="status"></div>
 </div>
 <div id="touch" hidden><div id="tb"><button class="s" data-t="pz">Pausa</button><button class="s" data-t="cam">Vista</button></div><div id="steer" role="slider" aria-label="Sterzo" aria-valuenow="0"><i id="knob"></i></div><div id="pedals"><b data-p="ers">ERS</b><b data-p="dn">Freno</b><b data-p="up">Gas</b></div></div>
-<section class="panel" id="pause" hidden><h1>Pausa</h1><button class="go" id="resume">Riprendi</button><div class="row"><button id="again">Ricomincia</button><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button class="home">Menu</button></div></section>
-<section class="panel" id="end" hidden><h1 id="res"></h1><p id="resb"></p><ol id="list"></ol><button class="go">Rivincita</button><div class="row"><button class="home">Menu</button></div></section>
+<section class="panel" id="pause" hidden><h1>Pausa</h1><button class="go" id="resume">Riprendi</button><div class="row"><button id="again">Ricomincia</button><button class="replay">Replay</button><button data-open="online">Sfida un amico</button><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button class="home">Menu</button></div></section>
+<section class="panel" id="end" hidden><h1 id="res"></h1><p id="resb"></p><p id="extra"></p><ol id="list"></ol><button class="go" id="rematch">Rivincita</button><div class="row"><button id="next" hidden>Prossima curva</button><button class="replay">Replay</button><button data-open="online">Sfida un amico</button><button class="home">Menu</button></div></section>
+<section id="replay" aria-label="Replay" hidden>
+<div id="rtrack"><i id="rbar"></i></div>
+<div class="row"><button id="rcam">Regia automatica</button><button id="rslow" aria-pressed="false">Rallentatore</button><button id="rclip">Clip di 10 secondi</button><button id="rexit">Esci</button></div>
+</section>
+<div id="clipping" hidden><canvas id="clipcanvas"></canvas><p role="status">Registro i 10 secondi migliori…</p></div>
+<section class="sheet" id="clip" role="dialog" aria-modal="true" aria-labelledby="cliph" hidden><div class="in">
+<header><h2 id="cliph">La tua clip</h2><button id="clipclose">Chiudi</button></header>
+<video id="clipvideo" controls autoplay loop muted playsinline></video>
+<div class="row"><a class="go" id="clipsave">Salva</a><button id="clipshare" hidden>Condividi</button></div>
+<small>Il video resta sul tuo dispositivo: il gioco non lo carica da nessuna parte.</small>
+</div></section>
 <script type="module" src="js/main.js"></script>
 </body></html>

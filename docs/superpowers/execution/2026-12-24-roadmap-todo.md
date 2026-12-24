@@ -1,0 +1,54 @@
+# Esecuzione: voci del TODO (2026-12-24)
+
+## Cosa è stato fatto, per fase
+| Fase | Commit |
+|---|---|
+| 1 vendor, divisione di `main.js`, tipi | `ba1c829` |
+| 2 regole pure, muri, settori, garage, 3 curve, nemesi, ingegnere | `815c0c6` e precedente |
+| 4 incidenti e safety car · replay e clip | `b229d64` · `8553c13` |
+| 5 Worker e D1 | `70ca411` |
+| 6 accessibilità · correzioni di revisione · documenti | `f47dbf3` · `0ccc3b0` · questo |
+
+## Scostamenti
+- Le prove sulle curve durano circa 8-14 secondi, non 15.
+- La sfida del giorno non varia il meteo (la pioggia non era nell'ambito).
+- L'halo nell'abitacolo non è cambiato: rifatti mani, braccia, volante e specchi.
+- L'informativa e il codice della parte online sono stati scritti senza una revisione umana.
+- La spec non nominava il cron di cancellazione e i tetti al database: aggiunti.
+
+## Migrazione e rollback (D1 locale, `wrangler` 4.177.0)
+`apply` → 8 oggetti (tabelle e indici); `migrations/down/0001_online.sql` → 0; `apply` → 8.
+
+## Runtime locale (`wrangler dev`)
+CSP e header presenti sulla pagina; `_headers` e il sorgente del Worker rispondono 404; scrittura da altra origine 403; oltre il limite 429; il browser contatta solo il sito.
+
+## Revisione
+Un agente in sola lettura ha rivisto il ramo (`70ca411`): 11 rilievi. Corretti 1-9 e 11, con prove in `test/regressioni.cjs`, `incidenti.cjs`, `worker.test.mjs`. Il 10 (tempi dichiarati dal browser) resta un limite accettato. Il rilievo 9 (titolo sopra l'auto) è corretto nel codice, senza prova visiva dedicata.
+
+## Prove sull'albero finale del ramo
+```
+tipi: exit 0, 0 righe ok
+formato: exit 0, 0 righe ok
+logica: exit 0, 26 righe ok
+fisica: exit 0, 0 righe ok
+muri: exit 0, 0 righe ok
+gara: exit 0, 0 righe ok
+geometria: exit 0, 0 righe ok
+touch: exit 0, 0 righe ok
+gamepad: exit 0, 13 righe ok
+retro: exit 0, 0 righe ok
+abitacolo: exit 0, 0 righe ok
+sfide: exit 0, 19 righe ok
+incidenti: exit 0, 12 righe ok
+replay: exit 0, 10 righe ok
+online: exit 0, 11 righe ok
+accessibilita: exit 0, 68 righe ok
+regressioni: exit 0, 4 righe ok
+```
+Cancelli di mandato: il repository non ne dichiara; non eseguiti. CI e verifica sul sito pubblicato: annotate sotto quando avvengono.
+
+## CI (PR #2, commit `79c04bb`)
+13 job su 13 passati. `geometria` è stato rilanciato due volte: il mirror apt di Ubuntu scaricava 22 MB in oltre 14 minuti e il job finiva fuori tempo prima di avviare la prova. Nessuna soglia modificata.
+
+## Non verificato
+Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.

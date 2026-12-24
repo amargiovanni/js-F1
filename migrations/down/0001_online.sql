@@ -1,0 +1,9 @@
+-- Annulla 0001_online.sql
+DROP INDEX league_times_player;
+DROP INDEX daily_player;
+DROP INDEX ghosts_created;
+DROP INDEX ghosts_player;
+DROP TABLE league_times;
+DROP TABLE leagues;
+DROP TABLE daily;
+DROP TABLE ghosts;
