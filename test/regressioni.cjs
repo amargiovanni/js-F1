@@ -1,5 +1,7 @@
 // Difetti trovati in revisione: ognuno con la sua prova
-const { open, check } = require('./lib.cjs');
+const { open, check } = require('./lib.cjs'),
+  fs = require('fs'),
+  path = require('path');
 (async () => {
   const worker = (await import('../worker/index.js')).default,
     ok = { limit: async () => ({ success: true }) },
@@ -49,4 +51,54 @@ const { open, check } = require('./lib.cjs');
   await p.click('#garage .close');
   check(errors.filter((e) => !/status of 404/.test(e)).length === 0, 'nessun errore in console ' + errors.slice(0, 3).join(' | '));
   await b.close();
+
+  // un pixel non valido non deve annerire lo schermo; senza protezione lo fa davvero
+  for (const guard of [false, true]) {
+    const strip = async (r, u) => {
+      if (guard || u.pathname !== '/js/main.js') return false;
+      const src = fs.readFileSync(path.join(__dirname, '../public/js/main.js'), 'utf8');
+      await r.fulfill({ contentType: 'text/javascript', body: src.replace('guardBloom(app.bloom);', '') });
+      return true;
+    };
+    const n = await open({ route: strip, viewport: { width: 320, height: 180 }, storage: { opt: { mode: 'race', q: 2, eng: 'spento' } } });
+    const black = await n.p.evaluate(() => {
+      __g.tick(1 / 60);
+      const word = __g.cam.children.find((o) => o.userData.r),
+        bad = new word.constructor(word.geometry, __g.scene.children.find((o) => o.isPoints).material.clone());
+      Object.assign(bad.material, {
+        uniforms: { z: { value: 0 } },
+        vertexShader: 'void main(){gl_Position=vec4(position.xy*.05,0.,1.);}',
+        fragmentShader: 'uniform float z;void main(){gl_FragColor=vec4(vec3(z/z),1.);}',
+        depthTest: false,
+        transparent: false,
+      });
+      bad.frustumCulled = false;
+      bad.renderOrder = 99;
+      __g.scene.add(bad);
+      __g.render();
+      const c = document.createElement('canvas'),
+        x = c.getContext('2d');
+      c.width = 32;
+      c.height = 18;
+      x.drawImage(document.getElementById('gl'), 0, 0, 32, 18);
+      const d = x.getImageData(0, 0, 32, 18).data;
+      let k = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 9) k++;
+      return k / 576;
+    });
+    check(guard ? black < 0.05 : black > 0.2, `${guard ? 'con' : 'senza'} protezione un pixel non valido annerisce il ${Math.round(black * 100)}% dello schermo`);
+    await n.b.close();
+  }
+
+  // anteprima dei link: immagine esistente, della misura dichiarata, abbastanza leggera per tutti
+  const html = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8'),
+    meta = (k) => html.match(new RegExp(`(?:property|name)="${k}" content="([^"]+)"`))?.[1],
+    jpg = fs.readFileSync(path.join(__dirname, '../public', new URL(meta('og:image')).pathname));
+  let at = 2;
+  while (jpg[at + 1] < 0xc0 || jpg[at + 1] > 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+  check(String([jpg.readUInt16BE(at + 7), jpg.readUInt16BE(at + 5)]) === String([meta('og:image:width'), meta('og:image:height')]), 'anteprima social della misura dichiarata');
+  check(
+    jpg.length < 300 * 1024 && meta('twitter:card') === 'summary_large_image' && meta('og:title') && meta('og:image:alt'),
+    `anteprima social completa, ${Math.round(jpg.length / 1024)} kB`,
+  );
 })();

@@ -52,6 +52,18 @@ export class AO extends Pass {
     this.b.render(r);
   }
 }
+/** Un solo pixel non valido (NaN o infinito) verrebbe spalmato dal bloom su mezzo schermo, nero: lo si scarta qui. */
+export function guardBloom(bloom) {
+  const m = bloom.materialHighPassFilter,
+    read = 'vec4 texel = texture2D( tDiffuse, vUv );';
+  if (!m.fragmentShader.includes(read)) throw new Error('bloom: shader cambiato, rivedere guardBloom');
+  // confronto sui bit: isnan() può sparire con le ottimizzazioni del driver
+  m.fragmentShader = m.fragmentShader.replace(
+    read,
+    read + 'uvec3 e=floatBitsToUint(texel.rgb)&0x7f800000u;if(e.r==0x7f800000u||e.g==0x7f800000u||e.b==0x7f800000u)texel=vec4(0.,0.,0.,1.);',
+  );
+  m.needsUpdate = true;
+}
 // Riflessi veri: una faccia di cubemap per fotogramma attorno all'auto, poi prefiltrata
 export const probe = {
   f: 0,

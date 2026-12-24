@@ -13,7 +13,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { initMenu } from './menu.js';
 import { $, Q, TEAMS, cl, fmt, lerp, opt, snd, store, tvs, app } from './state.js';
-import { AO, probe, quality, size, step } from './post.js';
+import { AO, probe, quality, size, step, guardBloom } from './post.js';
 import { camera, tvCam } from './camera.js';
 import { effects, mkFx, runParts } from './effects.js';
 import { finish, lapLogic, pause, runRivals, slip, start, toMenu, toast } from './race.js';
@@ -112,6 +112,7 @@ export async function boot() {
   app.ao = new AO();
   app.comp.addPass(app.ao);
   app.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.22, 0.5, 1.6);
+  guardBloom(app.bloom);
   app.comp.addPass(app.bloom);
   app.comp.addPass(new OutputPass());
   app.fx = new ShaderPass({

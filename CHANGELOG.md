@@ -4,6 +4,8 @@
 
 - La cancellazione dei dati scaduti parte dalle richieste invece che da un cron: l'account ha già usato i 5 cron gratuiti e alla pubblicazione della 1.0.0 la pulizia non si era attivata. Informativa aggiornata.
 - Chi arriva sul sito in `http` passa subito a `https`.
+- Anteprima dei link sui social: immagine 1200×630 generata dal gioco (`tools/social.cjs`), titolo e descrizione.
+- Corretto: un pixel non valido poteva annerire mezzo schermo attraverso il bloom.
 
 ## [1.0.0] - 2026-12-24
 

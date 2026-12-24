@@ -55,5 +55,10 @@ PR #2 unita in `main` (`fee38bd`) con 13 job su 13; versione 1.0.0 pubblicata su
 - Verificato sul sito: 200, header di sicurezza, 401 senza identificativo, 403 da altra origine, sorgente del Worker 404, gara avviata in Chromium senza errori, solo `monaco.margio.uk` contattato.
 - Emerso: cron rifiutato (limite di 5 per account, codice 10072) e `http` senza passaggio a `https`. Corretti nella 1.0.1.
 
+## Aggiunte nella 1.0.1
+- Richiesta del proprietario: anteprima dei link sui social. Generata con `node tools/social.cjs`.
+- Preparandola è emerso un difetto: un pixel non valido annerisce mezzo schermo attraverso il bloom. Fermato in `guardBloom`; 36 inquadrature di controllo senza macchie. **Non** individuato il materiale che genera il pixel.
+- Suite completa sul ramo `fix/data-retention-without-cron`: 17 comandi, tutti con uscita 0. Il controllo dei tipi era fallito sul primo commit del ramo ed è stato corretto nel successivo.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.
