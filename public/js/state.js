@@ -67,6 +67,7 @@ export const app = {
   prof: [],
   rivals: [],
   G: { st: 'load' },
+  sc: null,
   camMode: 0,
   parts: undefined,
   skid: undefined,

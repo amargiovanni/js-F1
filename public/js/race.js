@@ -2,6 +2,7 @@
 import { P, GEARS } from './physics.js';
 import { $, LAPS, calm, cl, fmt, opt, snd, store, app } from './state.js';
 import { pads } from './input.js';
+import { hitRival, resetCrash } from './crash.js';
 import { addStats, armNemesis, challengeLap, challengeStep, resetChallenge, startTrial, summary } from './challenge.js';
 
 // ------- flusso di gioco
@@ -31,6 +32,7 @@ export function reset(st) {
   app.snap = true;
   app.skid.last = {};
   app.G.trial = null;
+  resetCrash();
   app.G.ps = null;
   resetChallenge();
 }
@@ -131,7 +133,10 @@ export function finish() {
   app.player.ctl.boost = false;
   $('next').hidden = true;
   $('rematch').textContent = 'Rivincita';
-  const all = /** @type {any[]} */ ([{ n: 'Tu', p: app.G.prog, me: 1 }, ...app.rivals.map((r) => ({ n: r.t.n, p: r.prog, v: r.v, c: r.t.a }))]).sort((a, b) => b.p - a.p),
+  const mine = app.G.prog - app.G.penalty * 48,
+    all = /** @type {any[]} */ ([{ n: 'Tu', p: mine, me: 1 }, ...app.rivals.map((r) => ({ n: r.t.n, out: r.out, p: r.out ? r.prog - 1e5 : r.prog, v: r.v, c: r.t.a }))]).sort(
+      (a, b) => b.p - a.p,
+    ),
     pos = all.findIndex((a) => a.me) + 1;
   $('res').textContent = pos === 1 ? 'Hai vinto a Monte Carlo' : pos <= 3 ? `Podio: ${pos}° posto` : `${pos}° al traguardo`;
   $('resb').textContent = `Tempo totale ${fmt(app.G.t)}. Miglior giro ${fmt(app.G.lapBest)}.`;
@@ -141,7 +146,13 @@ export function finish() {
         b = document.createElement('b'),
         s = document.createElement('span');
       b.textContent = a.n;
-      s.textContent = a.me ? '' : (app.G.prog - a.p > 0 ? '+' : '−') + Math.abs((app.G.prog - a.p) / 48).toFixed(1) + ' s';
+      s.textContent = a.me
+        ? app.G.penalty
+          ? `${app.G.penalty} s di penalità`
+          : ''
+        : a.out
+          ? 'ritirato'
+          : (mine - a.p > 0 ? '+' : '−') + Math.abs((mine - a.p) / 48).toFixed(1) + ' s';
       l.append(b, s);
       if (a.me) l.className = 'me';
       return l;
@@ -211,6 +222,12 @@ export function runRivals(dt) {
     all = [...app.rivals, { s: app.player.s, e: app.player.e, v: app.player.u, me: 1 }];
   for (const r of app.rivals) {
     if (!r.m.root.visible) continue;
+    if (r.out) {
+      // ritirato: accostato al guard rail
+      r.v = r.lat = r.ax = 0;
+      r.e += (app.tr.wall[1][Math.floor(r.s / app.tr.ds) % app.tr.N] - 1.3 - r.e) * Math.min(1, dt);
+      continue;
+    }
     if (app.G.st === 'grid' || app.G.st === 'menu') {
       r.v = 0;
       r.rpm = 4250 + r.i * 45 + (Math.sin(app.T0 * (0.7 + r.i * 0.13)) + Math.sin(app.T0 * (1.9 + r.i * 0.21) + r.i)) * 90;
@@ -226,6 +243,14 @@ export function runRivals(dt) {
       o = app.tr.lerp(app.tr.off, r.s),
       hl = app.tr.wall[0][i] - 1.35,
       hr = app.tr.wall[1][i] - 1.35;
+    if (app.sc) {
+      // in regime di safety car: in fila, senza sorpassare
+      vt = Math.min(vt, app.sc.v + 10);
+      for (const q of [app.sc, ...all]) {
+        const g = gapTo(q.s, r.s);
+        if (q !== r && !q.out && g > 0 && g < 30) vt = Math.min(vt, Math.max(0, q.v + (g - 10) * 0.9));
+      }
+    }
     for (const q of all) {
       if (q === r || (q.me && opt.mode !== 'race' && app.G.st !== 'menu')) continue;
       const g = gapTo(q.s, r.s),
@@ -237,7 +262,7 @@ export function runRivals(dt) {
             lt = q.e + hl,
             sd = Math.abs(le) > 0.8 ? -Math.sign(le) : rt > lt ? 1 : -1,
             room = sd > 0 ? rt : lt;
-          if (room > 2.3 && Math.abs(app.tr.kc[(i + 8) % app.tr.N]) < 1 / 60) dt_ = q.e + sd * 2.6 - o;
+          if (room > 2.3 && (!app.sc || q.out) && Math.abs(app.tr.kc[(i + 8) % app.tr.N]) < 1 / 60) dt_ = q.e + sd * 2.6 - o;
           if (g < 6.2 + cs * 0.55 + 1.2) vt = Math.min(vt, Math.max(0, q.v + (g - 6.4) * 1.6));
         }
       } else if (Math.abs(g) <= 5.8 && Math.abs(le) < 2.5) {
@@ -298,6 +323,7 @@ export function runRivals(dt) {
               app.player.r += cl(a * (-C * nx + S * nz) * -vn * 0.12, -0.8, 0.8);
               r.v = Math.max(0, r.v + (nx * p.tx + nz * p.tz) * j);
               r.dv += (-nx * p.tz + nz * p.tx) * j;
+              hitRival(r, vn);
               if (vn > 1.5) {
                 if (vn > 3 && !app.player.cool) {
                   app.player.dmg = Math.min(1, app.player.dmg + (vn - 2.5) * (opt.assist ? 0.01 : 0.025));

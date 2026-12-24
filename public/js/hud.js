@@ -31,7 +31,8 @@ export function hud(dt) {
     de.textContent = (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2);
     de.className = d < 0 ? 'up' : 'down';
   } else de.textContent = '';
-  $('dmg').textContent = p.dmg > 0.08 ? `Ala ${Math.round(100 - p.dmg * 100)}%` : '';
+  const broken = [p.dead && 'Auto distrutta', !p.wing && 'Ala persa', p.bent && 'Sospensione piegata', p.flat >= 0 && 'Foratura'].filter(Boolean);
+  $('dmg').textContent = broken.length ? broken.join(' · ') : p.dmg > 0.08 ? `Ala ${Math.round(100 - p.dmg * 100)}%` : '';
   p.W.forEach((w, i) => {
     const e = $('tyres').children[i],
       h = cl((w.T - 55) / 80, 0, 1);

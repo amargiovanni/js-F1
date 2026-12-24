@@ -21,6 +21,7 @@ import { input, keys, nextCam, pads, toggleMute, touch } from './input.js';
 import { pose } from './pose.js';
 import { hud, sound } from './hud.js';
 import { applyGarage, paintGarage } from './garage.js';
+import { crashStep, debrisCount, hitRival } from './crash.js';
 import { paintCorners, pickCorner } from './corners.js';
 import { CORNERS } from './logic.js';
 import { challengeStep, state as challenge } from './challenge.js';
@@ -153,6 +154,11 @@ export function tick(dt) {
     const au = app.G.st === 'menu' || app.G.st === 'end' || app.G.auto;
     if (!au && !window.__g.hold) input(dt);
     app.acc = Math.min(app.acc + dt, 0.1);
+    // ai box: l'auto resta ferma finché i meccanici non hanno finito
+    if (app.G.pit > 0) {
+      app.G.pit -= dt;
+      Object.assign(app.player.ctl, { th: 0, br: 1, st: 0, rev: false, boost: false });
+    }
     const h = 1 / 240;
     while (app.acc >= h) {
       app.acc -= h;
@@ -187,6 +193,7 @@ export function tick(dt) {
     lapLogic(dt);
     pose(app.T0, dt);
     effects(dt);
+    crashStep(dt);
     runParts(dt);
     app.world.upd(app.T0);
   }
@@ -419,6 +426,11 @@ window.__g = {
   lapStep: (dt) => challengeStep(dt, 0),
   nemesis: () => challengeStep(1 / 60, 0),
   challenge,
+  debrisCount,
+  hitRival,
+  get sc() {
+    return app.sc;
+  },
   get menu() {
     return app.ui_;
   },

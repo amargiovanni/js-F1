@@ -55,7 +55,7 @@ export function pose(t, dt) {
   p.pp = app.snap ? p.gp : lerp(p.pp || 0, p.gp, Math.min(1, dt * 18));
   p.pb = app.snap ? p.gb : lerp(p.pb || 0, p.gb, Math.min(1, dt * 18));
   poseCar(app.view, p.x, p.gy, p.z, p.psi, p.pp, p.pb, p.ax, p.ay, p.delta, p.wf, p.wr, p.ctl.br, p.u, t);
-  app.view.fwg.visible = p.dmg < 0.55;
+  app.view.fwg.visible = app.player.assist ? p.dmg < 0.55 : p.wing;
   app.view.fwg.rotation.z = p.dmg > 0.25 ? 0.05 : 0;
   app.view.helm.rotation.y = -cl(p.delta * 1.2, -0.4, 0.4);
   app.cockpit.steer(p.delta);

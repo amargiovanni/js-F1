@@ -90,6 +90,13 @@ export class Car {
     this.pv = 0;
     this.sus = { h: 0, p: 0, r: 0 };
     this.dmg = 0;
+    // danni strutturali, solo in simulazione: ala, sospensione piegata, gomma a terra, auto fuori uso
+    this.wing = true;
+    this.bent = 0;
+    this.flat = -1;
+    this.dead = false;
+    /** @type {{ type: string, vn: number, side: number }[]} */
+    this.events = [];
     this.ersE = this.ersE ?? 1;
     this.slipF = this.slipR = 0;
     this.hit = 0;
@@ -102,6 +109,26 @@ export class Car {
     this.hint = this.pr.hint;
     this.s = this.pr.s;
     this.e = this.pr.e;
+  }
+  /** Cosa si rompe in un urto: vn = velocità contro il muro (m/s), wl = punto colpito (avanti > 0), side = lato del muro. */
+  impact(vn, wl, side) {
+    const lose = (type) => this.events.push({ type, vn, side });
+    if (vn > 6.5 && wl > 1.5 && this.wing) {
+      this.wing = false;
+      lose('wing');
+    }
+    if (vn > 10.5 && !this.bent) {
+      this.bent = side;
+      lose('susp');
+    }
+    if (vn > 10.5 && wl < 0 && this.flat < 0) {
+      this.flat = side > 0 ? 3 : 2;
+      lose('flat');
+    }
+    if (vn > 19 && !this.dead) {
+      this.dead = true;
+      lose('dead');
+    }
   }
   shift(d) {
     const g = this.gear + d;
@@ -172,9 +199,9 @@ export class Car {
     const c = this.ctl,
       W = this.W,
       u = this.u,
-      D = P.down * (1 - this.dmg * 0.2) * (1 - this.tow * 0.1) * u * u,
-      cop = P.cop - this.dmg * 0.04 - this.tow * 0.012,
-      de = this.delta;
+      D = P.down * (1 - this.dmg * 0.2) * (this.wing ? 1 : 0.76) * (1 - this.tow * 0.1) * u * u,
+      cop = P.cop - this.dmg * 0.04 - (this.wing ? 0 : 0.13) - this.tow * 0.012,
+      de = this.delta + this.bent * 0.024;
     // ---- sospensioni: carichi verticali reali, dossi e cordoli compresi
     const g0 = (W[0].g + W[1].g + W[2].g + W[3].g) / 4,
       sF = (P.m * G * P.b) / (P.a + P.b) / 2,
@@ -208,7 +235,7 @@ export class Car {
     const wR = Math.max((W[2].w + W[3].w) / 2, 1),
       pw = P.power * curve(cl(rw / 12000, 0, 1.05)) + (this.boosting ? P.ers : 0);
     let Td = this.shiftT ? 0 : this.thE * Math.min(pw / wR, 15800 * P.RR);
-    if (rw > 12350) Td = 0;
+    if (rw > 12350 || this.dead) Td = 0;
     if (this.assist && Td > 0) {
       const k = Math.max(W[2].q, W[3].q),
         kx = Math.max(W[2].k, W[3].k) / P.kp;
@@ -221,7 +248,7 @@ export class Car {
     }
     if (c.rev) Td = this.u > -5 ? -1500 : 0;
     const eb = c.th < 0.05 && !c.rev && u > 3 ? 190 + 260 * cl(rw / 12000, 0, 1) : 0,
-      Tb = c.br * P.brake * P.m * G * P.RF,
+      Tb = Math.max(c.br, this.dead ? 0.35 : 0) * P.brake * P.m * G * P.RF,
       dif = cl((W[2].w - W[3].w) * 260, -1, 1) * Math.min(1, (Math.abs(W[2].w - W[3].w) * 260) / (Math.abs(Td) * 0.32 + 90)) * (Math.abs(Td) * 0.32 + 90);
     let X = 0,
       Y = 0,
@@ -249,7 +276,7 @@ export class Car {
       w.a += (Math.atan2(vy, vd) - w.a) * Math.min(1, dt * Math.max(Math.abs(vx) / 0.28, 110)); // lunghezza di rilassamento
       const tg = 1 - cl(((w.T - 96) / 62) ** 2 * 0.16, 0, 0.13),
         rub = w.line < 2 ? 1.012 : w.line < 3.2 ? 0.99 : 0.955,
-        mu = P.mu0 * (1 - P.load * (Fz / P.Fz0 - 1)) * tg * rub * (f ? 1 - this.dmg * 0.1 : 1.025),
+        mu = P.mu0 * (1 - P.load * (Fz / P.Fz0 - 1)) * tg * rub * (f ? 1 - this.dmg * 0.1 : 1.025) * (i === this.flat ? 0.45 : 1),
         M = mu * Fz,
         sy = Math.tan(w.a) / ap;
       const ev = (om) => {
@@ -292,7 +319,7 @@ export class Car {
       Y += yy;
       N += l * yy - wd * (e[2] * cs - e[3] * sn);
     }
-    const dg = P.drag * (1 + this.dmg * 0.1) * (1 - this.tow * 0.3) * u * Math.abs(u),
+    const dg = P.drag * (1 + this.dmg * 0.1 + (this.flat < 0 ? 0 : 0.6)) * (1 - this.tow * 0.3) * u * Math.abs(u),
       ax = (X - dg) / P.m - G * gl,
       ay = Y / P.m - G * gw;
     this.hv += (Fh / P.m) * dt;
@@ -389,6 +416,7 @@ export class Car {
           this.hit = Math.max(this.hit, vn);
           this.hitSide = g;
           this.hitL = wl;
+          if (!this.assist) this.impact(vn, wl, g);
           if (vn > 3.5 && !this.cool) {
             this.dmg = Math.min(1, this.dmg + (vn - 3) * (this.assist ? 0.014 : 0.032));
             this.cool = 0.5;

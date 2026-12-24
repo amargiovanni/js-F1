@@ -1,6 +1,7 @@
 // Tastiera, gamepad e ingresso di guida
 import { Pads } from './pad.js';
 import { $, cl, lerp, opt, snd, store, app } from './state.js';
+import { pitRepair } from './crash.js';
 import { pause, start, toast } from './race.js';
 
 // ------- comandi
@@ -106,11 +107,13 @@ export function respawn() {
   if (app.G.st !== 'race') return;
   if (opt.mode === 'corner') return start();
   const o = app.tr.lerp(app.tr.off, app.player.s);
+  if (app.G.pit > 0) return;
   app.player.place(app.player.s, o, 0);
   app.player.dmg = 0;
   app.player.hit = 0;
   app.snap = true;
-  toast('Auto riparata');
+  if (opt.assist) toast('Auto riparata');
+  else pitRepair();
 }
 export function toggleMute() {
   snd.mute(!snd.muted);
