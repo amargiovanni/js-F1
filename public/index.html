@@ -3,8 +3,7 @@
 <title>Giro di Monaco</title>
 <meta name="claude:search" content="Simulatore di guida 3D nel browser: una monoposto sul circuito cittadino di Monaco, con i palazzi reali, il porto, la galleria e le 19 curve. Gara di tre giri contro sette avversari o giro cronometrato, cinque telecamere; si guida con tastiera, touch, gamepad con vibrazione o volante. Racing game, formula, Monte Carlo, grand prix.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="vendor/fonts/fonts.css" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--red:#c4101f;--sea:#0a2338;--ink:#fff;--dim:#c9d6e0;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -64,7 +63,7 @@ small{font-size:13px;color:var(--dim)}small a{color:#fff}
 @media(pointer:coarse) and (max-height:480px){#map{display:none}#tower li:nth-child(n+4):not(.me){display:none}}
 @media(prefers-reduced-motion:reduce){#corner,#toast,#play{transition:none}.fin{animation:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 </head><body>
 <canvas id="gl" aria-label="Scena di gioco 3D"></canvas>
 <div id="load"><h1>Giro di Monaco</h1><div><i id="bar"></i></div><p id="msg">Avvio</p></div>
