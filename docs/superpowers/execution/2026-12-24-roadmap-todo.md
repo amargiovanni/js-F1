@@ -47,5 +47,8 @@ regressioni: exit 0, 4 righe ok
 ```
 Cancelli di mandato: il repository non ne dichiara; non eseguiti. CI e verifica sul sito pubblicato: annotate sotto quando avvengono.
 
+## CI (PR #2, commit `79c04bb`)
+13 job su 13 passati. `geometria` è stato rilanciato due volte: il mirror apt di Ubuntu scaricava 22 MB in oltre 14 minuti e il job finiva fuori tempo prima di avviare la prova. Nessuna soglia modificata.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.
