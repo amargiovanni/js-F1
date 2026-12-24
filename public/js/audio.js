@@ -38,7 +38,7 @@ export class Sound {
     } };
   }
   update(o) {
-    if (!this.ctx) return; const t = this.ctx.currentTime, s = (g, v, k = .05) => g.setTargetAtTime(v, t, k), v = o.v; this.gust += (Math.random() - .5) * .12 - this.gust * .03;
+    if (!this.ctx) return; const t = this.ctx.currentTime, s = (g, v, k = .05) => g.setTargetAtTime(v, t, k), v = Math.abs(o.v); this.gust += (Math.random() - .5) * .12 - this.gust * .03;
     s(this.wind.g.gain, Math.min(.9, (v / 85) ** 2 * (.62 + this.gust * .5)), .12); s(this.wind.b.frequency, 180 + v * 9); s(this.air.g.gain, Math.min(.30, (v / 85) ** 2.6 * (.22 + this.gust * .15)), .12); s(this.roll.g.gain, Math.min(.5, v / 85 * .5)); s(this.kg.gain, o.kerb ? Math.min(1, .35 + v / 60) : 0, .015); s(this.ko.frequency, cl(v / .8, 6, 90), .03);
     s(this.st.gain, o.tun ? .02 : .20, .12); s(this.rev.gain, o.tun ? .95 : 0, .14); if (!this.buf) return;
     this.eng.set(o.rpm, cl(o.th * (o.cut ? .1 : 1), 0, 1), t); s(this.eng.out.gain, o.quiet ? 0 : (o.dist != null ? 2.2 / (1 + o.dist * .06) : 1.55) * (o.cut ? .55 : 1), .012);

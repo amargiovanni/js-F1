@@ -94,6 +94,7 @@ npm run test:gara       # gara completa              (Chromium)
 npm run test:geometria  # geometria della città      (Chromium)
 npm run test:touch      # comandi touch              (Chromium)
 npm run test:gamepad    # gamepad e volante simulati (Chromium)
+npm run test:retro      # retromarcia senza errori    (Chromium)
 ```
 
 ### Deploy su Cloudflare
@@ -103,7 +104,6 @@ npm run test:gamepad    # gamepad e volante simulati (Chromium)
 ## Limiti noti
 
 - Gamepad e volanti sono provati solo con dispositivi simulati nei test.
-- In retromarcia l'immagine si blocca: un valore audio non valido interrompe il disegno del fotogramma.
 
 Cosa arriva dopo è in [TODO.md](TODO.md); le modifiche in [CHANGELOG.md](CHANGELOG.md).
 
