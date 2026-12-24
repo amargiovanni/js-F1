@@ -124,7 +124,7 @@ npm run test:logica      # regole, danni, server e migrazioni
 npm run test:fisica      # giri di riferimento
 npm run test:muri        # fuzz contro i muri
 # in Chromium:
-for t in gara geometria touch gamepad retro abitacolo sfide incidenti replay online accessibilita regressioni avvio; do npm run test:$t; done
+for t in gara geometria touch gamepad retro abitacolo sfide incidenti replay online accessibilita regressioni avvio audio; do npm run test:$t; done
 ```
 
 ### Deploy su Cloudflare

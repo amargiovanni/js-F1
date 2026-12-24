@@ -22,7 +22,8 @@
     "test:online": "node test/online.cjs",
     "test:accessibilita": "node test/accessibilita.cjs",
     "test:regressioni": "node test/regressioni.cjs",
-    "test:avvio": "node test/avvio.cjs"
+    "test:avvio": "node test/avvio.cjs",
+    "test:audio": "node test/audio.cjs"
   },
   "devDependencies": {
     "@types/three": "0.170.0",

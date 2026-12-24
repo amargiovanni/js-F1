@@ -5,6 +5,7 @@
 - Licenza MIT per il codice; i materiali di terzi mantengono la loro ([CREDITS.md](CREDITS.md)).
 - Crediti: attribuzione completa dei rilievi (Copernicus EU-DEM, USGS, NOAA), prima indicati solo come «Terrain Tiles», anche nel gioco.
 - Informativa accettata dal titolare: tolta la dicitura «bozza». Il testo non cambia.
+- Prova dell'audio riparata (non partiva per un `require` mancante) e aggiunta alla CI; `foto.cjs`, che è uno strumento, passa da `test/` a `tools/`. `node --test` esegue ora tutta la suite.
 
 ## [1.0.1] - 2026-12-24
 
