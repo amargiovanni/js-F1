@@ -61,6 +61,26 @@ const { open, check } = require('./lib.cjs');
     return { wait, still, after, wing: __g.p.wing, mesh: __g.view.fwg.visible };
   });
   check(pit.wait === 6 && Math.abs(pit.still) < 0.5 && pit.after > 2 && pit.wing && pit.mesh, `box: fermo 6 s, poi riparte riparato (${pit.after.toFixed(1)} m/s)`);
+  const rev = await run(() => {
+    go();
+    T(240);
+    hitWall(30, 0.5);
+    T(120);
+    const before = [__g.debrisCount(), __g.view.fwg.visible];
+    __g.openReplay();
+    const opened = __g.G.st;
+    T(60);
+    __g.closeReplay();
+    return { opened, before, after: [__g.debrisCount(), __g.view.fwg.visible] };
+  });
+  check(rev.opened === 'replay' && rev.before[0] > 0 && String(rev.before) === String(rev.after), `dopo il replay la scena è quella di prima (${rev.after[0]} pezzi)`);
+  const late = await run(() => {
+    go();
+    hitWall(75, 0.5);
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyR' }));
+    return { dead: __g.p.dead, pit: __g.G.pit };
+  });
+  check(late.dead && !late.pit, 'con l’auto distrutta non si ripara');
   const rival = await run(() => {
     go();
     const r = __g.rivals[2];

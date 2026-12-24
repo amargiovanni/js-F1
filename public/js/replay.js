@@ -109,6 +109,7 @@ export function openReplay() {
     cars: app.rivals.map((r) => Object.fromEntries([...RIVAL, 'psi', 'prog', 'wf'].map((k) => [k, r[k]]))),
     cam: app.camMode,
     cockpit: app.cockpit.g.visible,
+    scene: crashReplay.save(),
   };
   R = { t: frames[0].t, from: frames[0].t, to: frames.at(-1).t, cam: 0, auto: true, cut: 0, slow: false, next: 0 };
   app.G.st = 'replay';
@@ -128,7 +129,7 @@ export function closeReplay() {
     Object.assign(r, saved.cars[i]);
     r.psi = null;
   });
-  crashReplay.reset(crashes, Infinity);
+  crashReplay.restore(saved.scene);
   app.G.st = saved.st;
   app.camMode = saved.cam;
   app.snap = true;

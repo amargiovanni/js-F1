@@ -260,7 +260,10 @@ export function ui() {
   app.ui_ = initMenu({
     pads,
     state: () => app.G.st,
-    back: () => app.G.st === 'pause' && pause(),
+    back: () => {
+      if (app.G.st === 'pause') pause();
+      else if (app.G.st === 'replay') $('clip').hidden ? closeReplay() : closeClip();
+    },
     onOpen: (id) => (id === 'garage' ? paintGarage() : id === 'corners' ? paintCorners() : id === 'online' && paintOnline()),
   });
   app.G.corner = store.get('corner', 0);
@@ -279,7 +282,7 @@ export function ui() {
   $('lleave').onclick = leaveLeague;
   $('forget').onclick = forgetMe;
   $('rivaloff').onclick = dropGhost;
-  openLinks((id) => app.ui_.open(id));
+  openLinks((id) => app.ui_.open(id), syncUi);
   $('next').onclick = () => pickCorner((app.G.corner + 1) % CORNERS.length);
   $$('.home').forEach(
     (b) =>

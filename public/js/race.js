@@ -121,6 +121,8 @@ export function pause(only) {
 export function show(id) {
   for (const k of ['menu', 'pause', 'end', 'replay']) $(k).hidden = k !== id;
   $('hud').hidden = !(id === 'hud' || id === 'pause');
+  // la sfida del giorno non si ricomincia: un tentativo vale un giro
+  $('again').hidden = opt.mode === 'daily';
   $('touch').hidden = !(id === 'hud' && matchMedia('(pointer:coarse)').matches);
   if (id !== 'menu') /** @type {HTMLElement} */ (document.querySelector(`#${id} .go`))?.focus({ preventScroll: true });
   else /** @type {HTMLElement} */ (document.activeElement)?.blur?.();

@@ -1,6 +1,7 @@
 // Il server: chi può scrivere cosa. Gira in Node con un D1 di prova (SQLite). node --test test/worker.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import worker from '../worker/index.js';
 import { d1 } from './d1.mjs';
 import { dailyCorner, gameDay } from '../public/js/logic.js';
@@ -9,7 +10,7 @@ const ORIGIN = 'https://monaco.example';
 const ALICE = 'a'.repeat(32),
   BOB = 'b'.repeat(32);
 function server(limit = () => true) {
-  const env = { DB: d1(), RL: { limit: async () => ({ success: limit() }) } };
+  const env = { DB: d1(), RL: { limit: async () => ({ success: limit() }) }, RL_READ: { limit: async () => ({ success: limit() }) } };
   const call = async (method, path, { as, body, origin = ORIGIN, headers = {} } = {}) => {
     const h = { ...headers };
     if (as) h['x-player'] = as;
@@ -50,6 +51,7 @@ test('scritture rifiutate senza identità, da un altro sito o con dati non valid
 test('troppe richieste vengono fermate', async () => {
   const { call } = server(() => false);
   assert.equal((await call('POST', '/api/ghost', { as: ALICE, body: lap() })).status, 429);
+  assert.equal((await call('GET', '/api/daily', { as: ALICE })).status, 429, 'anche le letture hanno un limite');
 });
 test('sfida del giorno: tre tentativi a testa, e nessuno scrive senza averne aperto uno', async () => {
   const { call } = server();
@@ -133,4 +135,15 @@ test('migrazione reversibile: su, giù, di nuovo su', () => {
   assert.equal(db.all("SELECT name FROM sqlite_master WHERE type='table'").length, 0);
   db.up();
   assert.equal(db.all("SELECT name FROM sqlite_master WHERE type='table'").length, 4);
+});
+test('il database resta piccolo: cinque fantasmi a testa, i più recenti', async () => {
+  const { call, env } = server();
+  const ids = [];
+  for (let i = 0; i < 7; i++) ids.push((await call('POST', '/api/ghost', { as: ALICE, body: lap() })).json.id);
+  assert.equal(env.DB.all('SELECT * FROM ghosts').length, 5);
+  assert.equal((await call('GET', '/api/ghost/' + ids[0])).status, 404);
+  assert.equal((await call('GET', '/api/ghost/' + ids[6])).status, 200);
+});
+test('nessun log di invocazione: conterrebbe indirizzo IP e identificativo', () => {
+  assert.match(fs.readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'), /"observability": \{ "enabled": false \}/);
 });

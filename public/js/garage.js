@@ -27,6 +27,11 @@ export function applyGarage() {
   app.view.body.add(app.cockpit.g);
   app.scene.add(app.view.root);
   app.scene.remove(old.root);
+  // come la prima auto: disegnata dopo il titolo del menu, che altrimenti la coprirebbe
+  if (app.word)
+    app.view.root.traverse((o) => {
+      if (o.isMesh && ![o.material].flat().some((q) => q.transparent)) o.renderOrder = 2;
+    });
   app.snap = true;
 }
 export function paintGarage() {

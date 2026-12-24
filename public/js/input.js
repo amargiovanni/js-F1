@@ -25,7 +25,8 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR' && app.G.st === 'end' && opt.mode === 'corner') start();
   if (app.G.st === 'end' && opt.mode === 'daily' && e.code === 'KeyR') return;
   if (app.G.st === 'replay') {
-    if (e.code === 'Escape') $('clip').hidden ? closeReplay() : closeClip();
+    // Esc chiude il replay e basta: non deve anche togliere la pausa
+    if (e.code === 'Escape') return void ($('clip').hidden ? closeReplay() : closeClip());
     if (e.code === 'KeyC') replayCamera();
     if (e.code === 'KeyV') replaySlow();
   }
@@ -114,6 +115,7 @@ export function respawn() {
   if (app.G.st !== 'race') return;
   if (opt.mode === 'daily') return toast('Nella sfida del giorno non si ricomincia');
   if (opt.mode === 'corner') return start();
+  if (app.player.dead) return;
   const o = app.tr.lerp(app.tr.off, app.player.s);
   if (app.G.pit > 0) return;
   app.player.place(app.player.s, o, 0);

@@ -1,9 +1,8 @@
 # Changelog
 
-## Non rilasciato
+## [1.0.0] - 2026-12-24
 
-### 2026-12-24
-
+- Corretti dalla revisione prima della pubblicazione: log di invocazione spenti (avrebbero conservato IP e identificativo), limiti di richieste anche in lettura e tetti al database, niente ripetizioni libere nella sfida del giorno, Esc nel replay, gamepad nel replay, detriti dopo il replay, lega scaduta, link fantasma e menu, titolo sopra l’auto dopo il garage, riparazione ad auto distrutta.
 - Sfide online facoltative (Worker e D1): fantasma via link, sfida del giorno con tre tentativi, lega settimanale tra amici; nessun nome o account, dati a scadenza e cancellabili.
 - Intestazioni di sicurezza (CSP) sulle pagine.
 - Replay da regia TV (teleobiettivo, rallentatore, elicottero) e clip verticale dei 10 secondi migliori, registrata e salvata solo sul dispositivo.

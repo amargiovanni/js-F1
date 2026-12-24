@@ -3,7 +3,7 @@ import { makeCar } from './car.js';
 import { CORNERS, DAILY_ATTEMPTS } from './logic.js';
 import { $, fmt, opt, store, app } from './state.js';
 import { poseCar, ground } from './pose.js';
-import { show, start, toast } from './race.js';
+import { start, toast } from './race.js';
 
 const HZ = 10;
 let samples = [],
@@ -77,7 +77,8 @@ function transparent(car) {
 export async function loadGhost(id) {
   const g = await api('GET', '/ghost/' + encodeURIComponent(id));
   ghost = { ...g, id };
-  opt.mode = 'time';
+  // se la risposta arriva a gara già partita non si cambia modalità sotto le ruote
+  if (app.G.st === 'menu') opt.mode = 'time';
   $('rivalbar').hidden = false;
   $('rivaltext').textContent = `${ghost.name} ti sfida: ${fmt(ghost.time / 1000)}`;
   if (!ghostCar) {
@@ -192,9 +193,18 @@ async function paintLeague() {
       ? 'Ti hanno invitato in una lega: entrando, i tuoi giri lanciati compaiono in classifica.'
       : 'Crea una lega, manda il link agli amici: si azzera ogni lunedì.';
   if (!code && !invited) return;
-  const d = await api('GET', '/league/' + (invited || code));
-  board(d.board);
-  $('onboardh').textContent = `Lega, settimana ${d.week.slice(-2)}${d.board.length ? '' : ': ancora nessun tempo'}`;
+  try {
+    const d = await api('GET', '/league/' + (invited || code));
+    board(d.board);
+    $('onboardh').textContent = `Lega, settimana ${d.week.slice(-2)}${d.board.length ? '' : ': ancora nessun tempo'}`;
+  } catch (e) {
+    // una lega scaduta non deve spegnere il resto: si dimentica il codice
+    if (e.message !== 'lega inesistente') throw e;
+    store.set('league', null);
+    app.G.invite = null;
+    await paintLeague();
+    say('Quella lega non esiste più: puoi crearne una nuova.');
+  }
 }
 export async function createLeague() {
   try {
@@ -230,17 +240,12 @@ export async function paintOnline() {
     : 'Fai un giro lanciato completo: poi potrai mandarlo come sfida.';
   try {
     paintDaily(await api('GET', '/daily'));
-    if (store.get('league', null) || app.G.invite) await paintLeague();
-    else {
-      $('lcreate').hidden = false;
-      $('ljoin').hidden = $('lshare').hidden = $('lleave').hidden = true;
-      $('ltext').textContent = 'Crea una lega, manda il link agli amici: si azzera ogni lunedì.';
-    }
   } catch (e) {
     $('dtext').textContent = 'La classifica non risponde. Il gioco continua senza.';
     $('dgo').disabled = true;
     say(e.message);
   }
+  await paintLeague().catch(fail);
 }
 export async function forgetMe() {
   try {
@@ -258,14 +263,14 @@ function closeSheet() {
   for (const k of ['menu', 'pause', 'end']) $(k).inert = false;
 }
 /** Link ricevuti da un amico: ?g= fantasma, ?l= lega. */
-export async function openLinks(open) {
+export async function openLinks(open, refresh) {
   const q = new URLSearchParams(location.search),
     g = q.get('g'),
     l = q.get('l');
   if (g)
     try {
       await loadGhost(g);
-      show('menu');
+      refresh();
     } catch (e) {
       toast(e.message);
     }

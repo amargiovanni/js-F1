@@ -2,7 +2,7 @@
 const { open, check } = require('./lib.cjs');
 (async () => {
   const worker = (await import('../worker/index.js')).default,
-    env = { DB: (await import('./d1.mjs')).d1(), RL: { limit: async () => ({ success: true }) } };
+    env = { DB: (await import('./d1.mjs')).d1(), RL: { limit: async () => ({ success: true }) }, RL_READ: { limit: async () => ({ success: true }) } };
   const route = async (r, u) => {
     if (u.host !== 'game.test' || !u.pathname.startsWith('/api/')) return false;
     const req = r.request(),

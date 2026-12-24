@@ -2,10 +2,13 @@
 // Si nega tutto per difetto: si scrive solo con un identificativo, dalla stessa origine, e solo sulla propria riga.
 import { DAILY_ATTEMPTS, dailyCorner, gameDay, isoWeek, pilotName, streak } from '../public/js/logic.js';
 
-const MAX_BODY = 120_000,
+const MAX_BODY = 80_000,
+  // tetti che tengono il database piccolo anche sotto abuso
+  MAX_GHOSTS = { player: 5, total: 5000 },
+  MAX_LEAGUES = 5000,
   DAY = 864e5,
   KEEP = { daily: 30, ghosts: 90, leagues: 90 },
-  LAP = [65_000, 600_000],
+  LAP = [65_000, 300_000],
   CORNER = [3_000, 60_000],
   CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
   ID = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -74,12 +77,10 @@ async function league(env, code, me) {
 async function api(req, env, url) {
   const route = url.pathname.slice(4),
     write = req.method !== 'GET';
-  if (write) {
-    if (req.headers.get('origin') !== url.origin) throw new Fail(403, 'origine non ammessa');
-    // l'indirizzo serve solo a contare le richieste nel minuto: non viene salvato
-    const { success } = await env.RL.limit({ key: req.headers.get('cf-connecting-ip') || 'locale' });
-    if (!success) throw new Fail(429, 'troppe richieste, aspetta un minuto');
-  }
+  if (write && req.headers.get('origin') !== url.origin) throw new Fail(403, 'origine non ammessa');
+  // l'indirizzo serve solo a contare le richieste nel minuto: non viene salvato
+  const { success } = await (write ? env.RL : env.RL_READ).limit({ key: req.headers.get('cf-connecting-ip') || 'locale' });
+  if (!success) throw new Fail(429, 'troppe richieste, aspetta un minuto');
   let m;
   if (route === '/ghost' && req.method === 'POST') {
     const me = await player(req),
@@ -87,6 +88,10 @@ async function api(req, env, url) {
       ms = time(data.time, LAP),
       id = random(ID, 12);
     await env.DB.prepare('INSERT INTO ghosts VALUES (?1, ?2, ?3, ?4, ?5)').bind(id, me, ms, ghostData(data.data, ms), Date.now()).run();
+    await env.DB.batch([
+      env.DB.prepare('DELETE FROM ghosts WHERE id IN (SELECT id FROM ghosts WHERE player = ?1 ORDER BY created DESC, rowid DESC LIMIT -1 OFFSET ?2)').bind(me, MAX_GHOSTS.player),
+      env.DB.prepare('DELETE FROM ghosts WHERE id IN (SELECT id FROM ghosts ORDER BY created DESC, rowid DESC LIMIT -1 OFFSET ?1)').bind(MAX_GHOSTS.total),
+    ]);
     return json({ id, name: pilotName(me) }, 201);
   }
   if ((m = route.match(/^\/ghost\/([A-Za-z0-9]{12})$/)) && req.method === 'GET') {
@@ -119,6 +124,7 @@ async function api(req, env, url) {
   if (route === '/league' && req.method === 'POST') {
     await player(req);
     const code = random(CODE, 10);
+    if ((await env.DB.prepare('SELECT COUNT(*) AS n FROM leagues').first()).n >= MAX_LEAGUES) throw new Fail(503, 'troppe leghe aperte, riprova tra qualche giorno');
     await env.DB.prepare('INSERT INTO leagues VALUES (?1, ?2)').bind(code, Date.now()).run();
     return json({ code }, 201);
   }

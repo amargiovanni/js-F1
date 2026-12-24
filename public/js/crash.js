@@ -266,6 +266,23 @@ function happen(ev) {
   noteCrash(ev);
 }
 export const crashReplay = {
+  /** Mette da parte pezzi e parti visibili prima di un replay. */
+  save() {
+    const kept = {
+      debris,
+      parts: [app.view.fwg, ...app.view.wheels.map((w) => w.st), ...app.rivals.map((r) => r.m.fwg)].map((o) => [o, o.visible]),
+    };
+    for (const d of debris) root.remove(d.mesh);
+    debris = [];
+    return kept;
+  },
+  /** Ritorna esattamente alla scena di prima: niente pezzi rilanciati, niente forature dal passato. */
+  restore(kept) {
+    clearDebris();
+    debris = kept.debris;
+    for (const d of debris) stage().add(d.mesh);
+    for (const [o, v] of kept.parts) o.visible = v;
+  },
   /** Rimette la scena com'era all'istante t. */
   reset(list, t) {
     clearDebris();
