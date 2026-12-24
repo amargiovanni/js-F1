@@ -95,6 +95,7 @@ npm run test:geometria  # geometria della città      (Chromium)
 npm run test:touch      # comandi touch              (Chromium)
 npm run test:gamepad    # gamepad e volante simulati (Chromium)
 npm run test:retro      # retromarcia senza errori    (Chromium)
+npm run test:abitacolo  # volante, braccia, specchi   (Chromium)
 ```
 
 ### Deploy su Cloudflare

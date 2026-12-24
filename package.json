@@ -10,7 +10,8 @@
     "test:geometria": "node test/geometria.cjs",
     "test:touch": "node test/touch.cjs",
     "test:gamepad": "node test/gamepad.cjs",
-    "test:retro": "node test/retro.cjs"
+    "test:retro": "node test/retro.cjs",
+    "test:abitacolo": "node test/abitacolo.cjs"
   },
   "devDependencies": {
     "playwright": "1.63.0",
