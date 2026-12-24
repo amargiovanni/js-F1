@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Giro di Monaco</title>
-<meta name="claude:search" content="Simulatore di guida 3D nel browser: una monoposto sul circuito cittadino di Monaco, con i palazzi reali, il porto, la galleria e le 19 curve. Gara di tre giri contro sette avversari o giro cronometrato, cinque telecamere, tastiera, gamepad e touch. Racing game, formula, Monte Carlo, grand prix.">
+<meta name="claude:search" content="Simulatore di guida 3D nel browser: una monoposto sul circuito cittadino di Monaco, con i palazzi reali, il porto, la galleria e le 19 curve. Gara di tre giri contro sette avversari o giro cronometrato, cinque telecamere; si guida con tastiera, touch, gamepad con vibrazione o volante. Racing game, formula, Monte Carlo, grand prix.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:ital,wght@0,500;0,700;1,700;1,800&family=Saira:wght@400;500;600&display=swap" rel="stylesheet">
@@ -17,10 +17,24 @@ button:hover{background:rgba(255,255,255,.24)}button:focus-visible{outline:3px s
 #load{position:fixed;inset:0;z-index:9;background:var(--sea);display:grid;place-content:center;justify-items:start;gap:14px;padding:24px;transition:opacity .7s}#load.off{opacity:0;pointer-events:none}
 #load h1{font-size:clamp(48px,11vw,104px)}#load div{width:min(520px,84vw);height:6px;background:rgba(255,255,255,.16)}#bar{display:block;height:100%;width:0;background:var(--red);transition:width .2s}#msg{margin:0;color:var(--dim);max-width:52ch}
 .panel{position:fixed;z-index:5;inset:0 auto 0 0;width:min(460px,100%);padding:calc(28px + var(--t)) 32px calc(24px + var(--b)) calc(32px + var(--l));background:rgba(8,28,46,.86);display:flex;flex-direction:column;gap:20px;overflow-y:auto}
-.panel h1{font-size:clamp(38px,11vw,52px)}#menu h1{white-space:nowrap}@media(max-height:860px){.panel{gap:13px;padding-top:calc(18px + var(--t))}}.panel p{margin:0;color:var(--dim)}
+.panel h1{font-size:clamp(38px,11vw,52px)}@media(max-height:860px){.panel{gap:13px;padding-top:calc(18px + var(--t))}}.panel p{margin:0;color:var(--dim)}
 fieldset{border:0;margin:0;padding:0}legend{padding:0 0 6px;color:var(--dim);font-size:14px}.seg{display:flex;gap:2px}.seg button{flex:1;padding:0 8px}.seg [aria-pressed=true]{background:#fff;color:var(--sea)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.go{align-self:stretch}
-.keys{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 10px;font-size:14px;color:var(--dim);margin:0}.keys dt{color:#fff;font-weight:600}.keys dd{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(to top,rgba(5,14,24,.94),rgba(5,14,24,.62) 20%,rgba(5,14,24,0) 44%)}
+#menu nav{display:flex;justify-content:flex-end;gap:2px;padding:calc(14px + var(--t)) calc(24px + var(--r)) 0 calc(24px + var(--l))}#menu nav button{background:rgba(7,22,37,.72)}#menu nav button:hover{background:rgba(7,22,37,.95)}
+#foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:end;padding:0 calc(32px + var(--r)) calc(26px + var(--b)) calc(32px + var(--l))}
+#pick{display:grid;gap:10px;max-width:620px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:2px}.modes button{display:grid;gap:5px;justify-items:start;align-content:center;min-height:84px;text-align:left;padding:10px 18px;background:rgba(7,22,37,.8);font-weight:500;font-size:15px}.modes b{font-size:34px}.modes button>span{color:var(--dim)}.modes [aria-pressed=true]{background:#fff;color:var(--sea)}.modes [aria-pressed=true]>span{color:#38516a}#diffs button{background:rgba(7,22,37,.8)}#diffs [aria-pressed=true]{background:#fff}#diffs.off{visibility:hidden}
+#play{position:relative;align-self:end;font-size:clamp(46px,6vw,84px);min-height:0;padding:.36em .62em .40em;clip-path:polygon(.24em 0,100% 0,calc(100% - .24em) 100%,0 100%);transition:padding .2s}#play:hover,#play:focus-visible{padding-inline:.8em;outline:0;background:#ec1c2f}#play:focus-visible{box-shadow:inset 0 0 0 4px #fff}
+#hint{grid-column:1/3;margin:0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;color:var(--dim);font-size:15px}#hint span{margin-right:12px}
+kbd{flex:none;font:600 14px/1 Saira,Arial,sans-serif;color:var(--sea);background:#fff;border-radius:4px;padding:5px 8px;white-space:nowrap;box-shadow:0 2px 0 #9fb0bd}
+.sheet{position:fixed;inset:0;z-index:7;overflow-y:auto;background:rgba(8,28,46,.985);display:grid}.in{width:min(1040px,100%);margin:auto;display:grid;gap:16px;padding:calc(20px + var(--t)) calc(24px + var(--r)) calc(24px + var(--b)) calc(24px + var(--l))}.sheet header{display:flex;justify-content:space-between;align-items:center}.sheet h2{font-size:clamp(40px,6vw,60px)}
+#tabs{display:flex;gap:2px}#tabs button{flex:1;padding:0 6px}#tabs [aria-selected=true]{background:#fff;color:var(--sea)}#board{display:grid;gap:18px;align-content:center;min-height:min(430px,54vh)}#note{flex:1 1 260px;margin:0;font-size:18px}.hot{background:var(--red)}
+.dev{width:100%;max-height:54vh;overflow:visible}.dev text{font:600 19px Saira,Arial,sans-serif;fill:#fff}.dev text.g{font-size:15px;pointer-events:none}.dev text.big{font-size:32px;fill:var(--sea)}.dev .ln{stroke:rgba(255,255,255,.55);stroke-width:2;fill:none}.dev .k{fill:#2b3f50;stroke:#13212e;stroke-width:2}.dev .k.on{fill:var(--red)}.dev text.on{fill:#ff8a94}
+.kbd{display:grid;gap:7px}.kbd div{display:flex;gap:7px}.kbd i{flex:1;height:clamp(34px,6.4vh,54px);display:grid;place-items:center;font:600 clamp(12px,1.7vw,18px)/1 Saira,Arial,sans-serif;border-radius:6px;background:rgba(255,255,255,.07);color:#8ea3b4}.kbd .u{background:#fff;color:var(--sea);box-shadow:0 4px 0 #9fb0bd}.kbd .u.on{background:var(--red);color:#fff;box-shadow:0 1px 0 #7a0a14;transform:translateY(3px)}
+.acts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:9px 18px}.acts li{display:flex;gap:9px;align-items:center}.acts .on{color:#ff8a94}.acts.tx{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.acts.tx li{align-items:start}
+.tel{position:relative;width:min(760px,100%);margin:auto;border:10px solid #05090d;border-radius:34px;overflow:hidden;box-shadow:0 0 0 2px #5d7284}.tel img{display:block;width:100%;height:auto}.fin{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.55);border:3px solid #fff}.fin.a{left:8%;bottom:11%;animation:sl 2.6s ease-in-out infinite alternate}.fin.b{right:3.6%;bottom:11%;animation:pr 2.6s ease-in-out infinite}@keyframes sl{to{transform:translateX(95%)}}@keyframes pr{50%{transform:scale(.8);background:rgba(43,224,122,.85)}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px 28px}.cols label{color:var(--dim);font-size:14px;display:block}.cols output{float:right;color:#fff;font-weight:600}input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;display:block}input:focus-visible{outline:3px solid #fff}
 small{font-size:13px;color:var(--dim)}small a{color:#fff}
 #end ol{margin:0;padding:0;list-style:none;counter-reset:p}#end li{display:flex;gap:12px;padding:8px 10px;counter-increment:p;border-bottom:1px solid rgba(255,255,255,.14)}#end li:before{content:counter(p);width:1.4em;font-weight:600}#end li span{margin-left:auto;font-variant-numeric:tabular-nums}#end .me{background:var(--red)}
 #hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.55)}#hud>*{position:absolute}
@@ -41,28 +55,47 @@ small{font-size:13px;color:var(--dim)}small a{color:#fff}
 #pedals{right:calc(14px + var(--r));bottom:calc(18px + var(--b));display:grid;grid-template-columns:80px 80px;gap:10px;justify-items:end}#pedals b{display:grid;place-items:center;height:92px;width:80px;border-radius:20px;background:rgba(7,22,37,.5);border:2px solid rgba(255,255,255,.4);font-weight:600}#pedals [data-p=ers]{grid-column:2;height:52px}#pedals .on{background:rgba(255,255,255,.5);color:#06101e}#tb{left:calc(14px + var(--l));bottom:calc(122px + var(--b));display:flex;gap:8px}
 #tyres{display:grid;grid-template-columns:8px 8px;gap:3px}#tyres i{height:11px;border-radius:2px;background:#6aa5e0}
 @media(max-width:760px),(max-height:480px){#tl{width:150px}#tower li{padding:1px 8px;font-size:13px}#tower li:nth-child(n+6):not(.me){display:none}#tr{width:150px}#cur{font-size:28px}#tr dl{font-size:13px}#corner{font-size:26px;bottom:auto;top:30%}#lights i{width:30px;height:30px}.panel{padding:20px 20px 20px calc(20px + var(--l));gap:14px}.panel h1{font-size:46px}}
-@media(pointer:coarse){#dash{right:50%;transform:translateX(50%);bottom:calc(8px + var(--b));width:200px;padding:6px 10px}#gear{font-size:48px}#kmh{font-size:36px}.bar{height:40px}#map{width:92px;height:108px;bottom:auto;top:calc(190px + var(--t))}.keys{display:none}}
+@media(min-width:641px){svg.dev+.acts{display:none}}@media(max-width:640px){.labs{display:none}svg.dev{max-height:32vh}.acts{grid-template-columns:1fr 1fr}.acts.tx{grid-template-columns:1fr}
+#menu nav{justify-content:space-between;padding-inline:12px}#menu nav button{flex:1;padding:0 6px;font-size:14px}#full{display:none}#foot{grid-template-columns:minmax(0,1fr);padding:0 14px calc(16px + var(--b));gap:10px}.modes button{min-height:70px;padding:8px 12px;font-size:14px}.modes b{font-size:27px}#play{align-self:stretch;font-size:50px}#hint{grid-column:1;font-size:14px;justify-content:center}.in{padding-inline:16px}}
+@media(max-height:480px){#foot{gap:8px 20px;padding-bottom:calc(10px + var(--b))}.modes button{min-height:52px;padding:6px 14px;gap:2px}.modes b{font-size:24px}#pick{gap:4px}#menu nav{padding-top:8px}#hint{display:none}#board{min-height:0}}
+@media(pointer:coarse){#dash{right:50%;transform:translateX(50%);bottom:calc(8px + var(--b));width:200px;padding:6px 10px}#gear{font-size:48px}#kmh{font-size:36px}.bar{height:40px}#map{width:92px;height:108px;bottom:auto;top:calc(190px + var(--t))}}
 @media(pointer:coarse) and (orientation:landscape){#dash{bottom:calc(12px + var(--b));width:min(360px,calc(100vw - 390px - var(--l) - var(--r)));padding:6px 10px;display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;align-items:center}#leds{grid-column:1/3;margin:0}#ersb{margin:0}#dmg{position:absolute;right:10px;bottom:100%;padding-bottom:3px}#dm{grid-template-columns:28px 1fr 8px 8px}#gear{font-size:32px}#kmh{font-size:26px}#dm small{display:none}.bar{height:26px}#corner{top:36%}}
 @media(pointer:coarse) and (orientation:portrait){#dash{left:calc(14px + var(--l));right:calc(14px + var(--r));transform:none;width:auto;bottom:calc(194px + var(--b));padding:7px 12px;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;align-items:center}#leds{grid-column:1/3;margin:0}#ersb{margin:0}#dmg{position:absolute;right:12px;bottom:100%;padding-bottom:4px}#dm{grid-template-columns:34px 1fr 10px 10px}#gear{font-size:40px}#kmh{font-size:32px}#dm small{display:inline;margin-left:4px}.bar{height:32px}#corner{top:calc(160px + var(--t));left:120px;right:10px;font-size:24px}}
 @media(pointer:coarse) and (max-height:480px){#map{display:none}#tower li:nth-child(n+4):not(.me){display:none}}
-@media(prefers-reduced-motion:reduce){#corner,#toast{transition:none}}
+@media(prefers-reduced-motion:reduce){#corner,#toast,#play{transition:none}.fin{animation:none!important}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <canvas id="gl" aria-label="Scena di gioco 3D"></canvas>
 <div id="load"><h1>Giro di Monaco</h1><div><i id="bar"></i></div><p id="msg">Avvio</p></div>
-<section class="panel" id="menu" hidden>
-<div><h1>Giro di Monaco</h1><p>3.337 metri tra i guard rail, sulle strade vere di Monte Carlo.</p></div>
-<fieldset><legend>Modalità</legend><div class="seg"><button data-o="mode" data-v='"race"'>Gara, 3 giri</button><button data-o="mode" data-v='"time"'>Giro lanciato</button></div></fieldset>
-<fieldset><legend>Avversari</legend><div class="seg"><button data-o="diff" data-v="0">Tranquilli</button><button data-o="diff" data-v="1">Tosti</button><button data-o="diff" data-v="2">Spietati</button></div></fieldset>
+<section id="menu" hidden>
+<h1 class="sr">Giro di Monaco</h1>
+<nav><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button id="mute">Audio acceso</button><button id="full">Schermo intero</button></nav>
+<div id="foot">
+<div id="pick"><div class="modes"><button data-o="mode" data-v='"race"'><b class="n">Gara</b><span>3 giri, 7 avversari</span></button><button data-o="mode" data-v='"time"'><b class="n">Giro lanciato</b><span>Record <span id="mybest"></span></span></button></div>
+<div class="seg" id="diffs" role="group" aria-label="Avversari"><button data-o="diff" data-v="0">Tranquilli</button><button data-o="diff" data-v="1">Tosti</button><button data-o="diff" data-v="2">Spietati</button></div></div>
+<button class="go" id="play">In pista</button>
+<p id="hint"></p>
+</div>
+</section>
+<section class="sheet" id="ctrl" role="dialog" aria-modal="true" aria-labelledby="ctrlh" hidden><div class="in">
+<header><h2 id="ctrlh">Comandi</h2><button class="close">Chiudi</button></header>
+<div id="tabs" role="tablist"><button role="tab" data-d="touch" aria-controls="board">Schermo</button><button role="tab" data-d="kb" aria-controls="board">Tastiera</button><button role="tab" data-d="pad" aria-controls="board">Gamepad</button><button role="tab" data-d="wheel" aria-controls="board">Volante</button></div>
+<div id="board" role="tabpanel"></div>
+<div class="row"><p id="note" role="status"></p><button id="rum" hidden>Prova la vibrazione</button><button id="skip" hidden>Salta</button><button id="wiz" class="hot" hidden>Configura</button></div>
+</div></section>
+<section class="sheet" id="opts" role="dialog" aria-modal="true" aria-labelledby="optsh" hidden><div class="in">
+<header><h2 id="optsh">Opzioni</h2><button class="close">Chiudi</button></header>
+<div class="cols">
 <fieldset><legend>Aiuti (ABS, trazione, controsterzo)</legend><div class="seg"><button data-o="assist" data-v="true">Attivi</button><button data-o="assist" data-v="false">Simulazione</button></div></fieldset>
 <fieldset><legend>Cambio</legend><div class="seg"><button data-o="auto" data-v="true">Automatico</button><button data-o="auto" data-v="false">Manuale</button></div></fieldset>
 <fieldset><legend>Grafica</legend><div class="seg"><button data-o="q" data-v="0">Leggera</button><button data-o="q" data-v="1">Media</button><button data-o="q" data-v="2">Alta</button></div></fieldset>
-<button class="go">In pista</button>
-<div class="row"><button id="mute">Audio acceso</button><button id="full">Schermo intero</button><small>Record: <span id="mybest"></span></small></div>
-<dl class="keys"><dt>↑ ↓</dt><dd>gas, freno</dd><dt>← →</dt><dd>sterzo</dd><dt>Spazio</dt><dd>boost ERS</dd><dt>C</dt><dd>telecamera</dd><dt>Q E</dt><dd>marce</dd><dt>R</dt><dd>ripara</dd><dt>Esc</dt><dd>pausa</dd><dt>M</dt><dd>audio</dd></dl>
-<small>Edifici, costa e alberi: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Rilievi: Terrain Tiles. Tracciato: bacinger/f1-circuits. Auto: <a href="https://sketchfab.com/3d-models/47bd9f66d55141958e09b7c75edfdab4">F1 2022 concept car</a> di The_3D_Dude, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modificata. Fronde: <a href="https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f">Date Palm</a> di evolveduk, CC BY 4.0, rielaborate. Spettatori: Microsoft Rocketbox (MIT). Cielo, alberi e materiali: Poly Haven. Suoni: Freesound (CC0). Piloti e marchi sono inventati; gioco non ufficiale.</small>
-</section>
+<fieldset><legend>Vibrazione</legend><div class="seg"><button data-vib="0">Spenta</button><button data-vib="0.6">Leggera</button><button data-vib="1">Media</button><button data-vib="1.6">Forte</button></div></fieldset>
+<label for="sens">Sensibilità levetta <output id="sensv"></output><input id="sens" type="range" min="0.6" max="1.6" step="0.1"></label>
+<label for="dz">Zona morta levetta <output id="dzv"></output><input id="dz" type="range" min="0" max="0.25" step="0.01"></label>
+<label for="rot">Giro del volante, da un estremo all’altro <output id="rotv"></output><input id="rot" type="range" min="1" max="4" step="0.25"></label>
+</div><small>Edifici, costa e alberi: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Rilievi: Terrain Tiles. Tracciato: bacinger/f1-circuits. Auto: <a href="https://sketchfab.com/3d-models/47bd9f66d55141958e09b7c75edfdab4">F1 2022 concept car</a> di The_3D_Dude, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modificata. Fronde: <a href="https://sketchfab.com/3d-models/11acf710e6c149daa8d6fb8cdc5d087f">Date Palm</a> di evolveduk, CC BY 4.0, rielaborate. Spettatori: Microsoft Rocketbox (MIT). Cielo, alberi e materiali: Poly Haven. Suoni: Freesound (CC0). Piloti e marchi sono inventati; gioco non ufficiale.</small>
+</div></section>
 <div id="hud" hidden>
 <div id="tl"><div id="head"><span id="lapn"></span><span id="pos" class="n"></span></div><ol id="tower" class="box"></ol></div>
 <div id="tr" class="box"><div id="cur" class="n">0:00.000</div><div id="delta" class="n"></div><dl><dt>Ultimo</dt><dd id="last"></dd><dt>Record</dt><dd id="best"></dd></dl></div>
@@ -72,7 +105,7 @@ small{font-size:13px;color:var(--dim)}small a{color:#fff}
 <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div><div id="wrong" class="n" hidden>Contromano</div><div id="toast" role="status"></div>
 </div>
 <div id="touch" hidden><div id="tb"><button class="s" data-t="pz">Pausa</button><button class="s" data-t="cam">Vista</button></div><div id="steer" role="slider" aria-label="Sterzo" aria-valuenow="0"><i id="knob"></i></div><div id="pedals"><b data-p="ers">ERS</b><b data-p="dn">Freno</b><b data-p="up">Gas</b></div></div>
-<section class="panel" id="pause" hidden><h1>Pausa</h1><button class="go" id="resume">Riprendi</button><div class="row"><button id="again">Ricomincia</button><button class="home">Menu</button></div></section>
+<section class="panel" id="pause" hidden><h1>Pausa</h1><button class="go" id="resume">Riprendi</button><div class="row"><button id="again">Ricomincia</button><button data-open="ctrl">Comandi</button><button data-open="opts">Opzioni</button><button class="home">Menu</button></div></section>
 <section class="panel" id="end" hidden><h1 id="res"></h1><p id="resb"></p><ol id="list"></ol><button class="go">Rivincita</button><div class="row"><button class="home">Menu</button></div></section>
 <script type="module" src="js/main.js"></script>
 </body></html>

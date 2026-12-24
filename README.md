@@ -13,10 +13,11 @@ Serve un browser con WebGL 2.
 ## Struttura
 
 - `public/`: il gioco, cioè tutto ciò che va online
+  - `js/pad.js` gamepad, volanti e vibrazione; `menu.js` schermate dei comandi
   - `js/main.js` ciclo di gioco, telecamere, interfaccia; `physics.js` fisica a quattro ruote; `track.js` tracciato e muri; `world.js` città; `nature.js` pubblico e alberi; `car.js` auto; `audio.js` suoni
   - `tex/` immagini, modelli e audio già pronti; `world.json` mappa generata
 - `tools/`: script che generano mappa, modelli, pubblico, alberi e audio (`tools/data` contiene i dati di partenza della mappa)
-- `test/`: prove automatiche di fisica, muri, gara completa, geometria e comandi touch
+- `test/`: prove automatiche di fisica, muri, gara completa, geometria, comandi touch, gamepad e volante
 
 ## Test
 

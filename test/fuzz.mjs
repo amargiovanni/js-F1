@@ -6,3 +6,4 @@ for(let run=0;run<700;run++){const zone=run<450?370+Math.random()*110:Math.rando
   const [dd,bi]=nr(c.x,c.z); const w=Math.max(tr.wall[0][c.hint],tr.wall[1][c.hint]); let k=null; if(Math.abs(ds)>4)k='salto-s'; if(Math.hypot(c.x-x0,c.z-z0)>1.2)k='teletrasporto'; if(c.e>tr.wall[1][c.hint]+.05||c.e<-tr.wall[0][c.hint]-.05)k='fuori-muro'; let di=Math.abs(bi-c.hint);di=Math.min(di,tr.N-di); if(di>12)k='altro-tratto'; if(!isFinite(c.x))k='NaN';
   if(k){const q=k+' '+(Math.round(c.hint/5)*5);bad[q]=(bad[q]||0)+1; if(k!='salto-s')break;} } }
 console.log(n,'passi',Object.entries(bad).sort((a,b)=>b[1]-a[1]).slice(0,40).map(e=>e.join(': ')).join(' | ')||'nessuna anomalia');
+if (Object.keys(bad).length) process.exitCode = 1;

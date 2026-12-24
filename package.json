@@ -8,7 +8,11 @@
     "test:muri": "node test/fuzz.mjs",
     "test:gara": "node test/gara.cjs race 1",
     "test:geometria": "node test/geometria.cjs",
-    "test:touch": "node test/touch.cjs"
+    "test:touch": "node test/touch.cjs",
+    "test:gamepad": "node test/gamepad.cjs"
   },
-  "devDependencies": { "playwright": "*", "three": "0.170.0" }
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.170.0"
+  }
 }
