@@ -3,6 +3,7 @@ import { P, GEARS } from './physics.js';
 import { $, LAPS, calm, cl, fmt, opt, snd, store, app } from './state.js';
 import { pads } from './input.js';
 import { hitRival, resetCrash } from './crash.js';
+import { resetReplay } from './replay.js';
 import { addStats, armNemesis, challengeLap, challengeStep, resetChallenge, startTrial, summary } from './challenge.js';
 
 // ------- flusso di gioco
@@ -33,6 +34,7 @@ export function reset(st) {
   app.skid.last = {};
   app.G.trial = null;
   resetCrash();
+  resetReplay();
   app.G.ps = null;
   resetChallenge();
 }
@@ -115,7 +117,7 @@ export function pause(only) {
   }
 }
 export function show(id) {
-  for (const k of ['menu', 'pause', 'end']) $(k).hidden = k !== id;
+  for (const k of ['menu', 'pause', 'end', 'replay']) $(k).hidden = k !== id;
   $('hud').hidden = !(id === 'hud' || id === 'pause');
   $('touch').hidden = !(id === 'hud' && matchMedia('(pointer:coarse)').matches);
   if (id !== 'menu') /** @type {HTMLElement} */ (document.querySelector(`#${id} .go`))?.focus({ preventScroll: true });

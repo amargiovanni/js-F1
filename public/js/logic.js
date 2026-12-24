@@ -84,3 +84,33 @@ export function brakeAdvice(mine, ref, name, who = '') {
   const than = who ? `${d < 0 ? 'prima' : 'dopo'} di ${who}` : `${d < 0 ? 'prima del' : 'dopo il'} riferimento`;
   return `Freni ${Math.abs(d)} metri ${than} ${where}.`;
 }
+
+// ------- replay
+/** Indici dei due fotogrammi attorno all'istante t e frazione tra i due. */
+export function frameAt(frames, t) {
+  let a = 0,
+    b = frames.length - 1;
+  while (b - a > 1) {
+    const m = (a + b) >> 1;
+    if (frames[m].t <= t) a = m;
+    else b = m;
+  }
+  const span = frames[b].t - frames[a].t;
+  return [a, b, span > 0 ? Math.min(1, Math.max(0, (t - frames[a].t) / span)) : 0];
+}
+/** Primo e ultimo indice della finestra di lunghezza n con il punteggio più alto. */
+export function bestWindow(scores, n) {
+  if (scores.length <= n) return [0, scores.length - 1];
+  let sum = 0;
+  for (let i = 0; i < n; i++) sum += scores[i];
+  let best = sum,
+    at = 0;
+  for (let i = n; i < scores.length; i++) {
+    sum += scores[i] - scores[i - n];
+    if (sum > best) {
+      best = sum;
+      at = i - n + 1;
+    }
+  }
+  return [at, at + n - 1];
+}

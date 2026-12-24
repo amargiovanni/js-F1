@@ -136,9 +136,9 @@ export function quality() {
   size();
 }
 export function size() {
-  const w = innerWidth,
-    h = innerHeight,
-    pr = Math.min(devicePixelRatio || 1, Q[opt.q].pr) * app.adaptive;
+  // durante la clip si disegna in verticale, alla risoluzione del video
+  const [w, h] = app.G.clipSize || [innerWidth, innerHeight],
+    pr = app.G.clipSize ? 1 : Math.min(devicePixelRatio || 1, Q[opt.q].pr) * app.adaptive;
   app.R.setPixelRatio(pr);
   app.R.setSize(w, h, false);
   app.comp.setPixelRatio(pr);

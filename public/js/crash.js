@@ -4,6 +4,7 @@ import { $, opt, snd, app } from './state.js';
 import { emit } from './effects.js';
 import { gapTo, show, toast } from './race.js';
 import { radio } from './challenge.js';
+import { noteCrash } from './replay.js';
 
 const SC_TIME = 32,
   SC_SPEED = 30,
@@ -254,20 +255,43 @@ const corner = (x, z) => {
     C = Math.cos(p.psi);
   return new THREE.Vector3(p.x + S * z - C * x, p.y + 0.35, p.z + C * z + S * x); // x a destra
 };
+/** I pezzi che volano, senza conseguenze sulla gara: serve anche al replay. */
+function burst(ev) {
+  shards(ev.at.x, ev.at.y, ev.at.z, ev.vel, ev.count);
+  app.shake = 1;
+  if (ev.part) detach(ev.part === 'wheel' ? app.view.wheels[ev.wheel].st : ev.part === 'wing' ? app.view.fwg : app.rivals[ev.rival].m.fwg, ev.vel, ev.part === 'wheel' ? 9 : 6);
+}
+function happen(ev) {
+  burst(ev);
+  noteCrash(ev);
+}
+export const crashReplay = {
+  /** Rimette la scena com'era all'istante t. */
+  reset(list, t) {
+    clearDebris();
+    app.view.fwg.visible = true;
+    for (const w of app.view.wheels) w.st.visible = true;
+    for (const ev of list) if (ev.t < t) burst(ev);
+  },
+  play(list, from, to) {
+    for (const ev of list) if (ev.t >= from && ev.t < to) burst(ev);
+  },
+};
 function breakPlayer(ev) {
   const p = app.player,
-    vel = speedOf(),
-    at = corner(ev.side * 0.8, ev.type === 'flat' ? -1.6 : 1.9);
-  shards(at.x, at.y, at.z, vel, ev.type === 'dead' ? 60 : 26);
-  app.shake = 1;
+    wheel = p.bent > 0 ? 1 : 0;
+  happen({
+    at: corner(ev.side * 0.8, ev.type === 'flat' ? -1.6 : 1.9),
+    vel: speedOf(),
+    count: ev.type === 'dead' ? 60 : 26,
+    part: ev.type === 'wing' ? 'wing' : ev.type === 'dead' ? 'wheel' : null,
+    wheel,
+  });
   if (ev.type === 'wing') {
-    detach(app.view.fwg, vel, 6);
     radio('Ingegnere', 'Ala anteriore persa. Sottosterzo: frena prima.');
   } else if (ev.type === 'susp') radio('Ingegnere', `Sospensione piegata: la macchina tira a ${p.bent > 0 ? 'destra' : 'sinistra'}.`);
   else if (ev.type === 'flat') radio('Ingegnere', 'Gomma posteriore a terra. Piano, e torna ai box.');
   else {
-    const w = app.view.wheels[p.bent > 0 ? 1 : 0];
-    detach(w.st, vel, 9);
     deadAt = 2.6;
     radio('Ingegnere', 'Stai bene? La macchina è distrutta.');
   }
@@ -281,8 +305,7 @@ export function hitRival(r, vn) {
   if (!r.broken) {
     r.broken = true;
     r.sk *= 0.9;
-    shards(a.x, a.y + 0.3, a.z, vel, 24);
-    detach(r.m.fwg, vel, 6);
+    happen({ at: new THREE.Vector3(a.x, a.y + 0.3, a.z), vel, count: 24, part: 'rivalWing', rival: app.rivals.indexOf(r) });
     toast(`${r.t.n} perde l’ala`);
     deploySafetyCar();
   }
@@ -370,5 +393,10 @@ export function crashStep(dt) {
     $('rematch').textContent = 'Riprova';
     show('end');
   }
+}
+/** Nel replay si muovono solo pezzi e fumo: niente gara, niente safety car. */
+export function crashVisualStep(dt) {
+  if (!opt.assist) damageFx();
+  debrisStep(dt);
 }
 export const debrisCount = () => debris.length;

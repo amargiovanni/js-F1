@@ -136,7 +136,7 @@ export function camera(dt, t) {
   const p = app.player,
     S = Math.sin(p.psi),
     C = Math.cos(p.psi);
-  let m = app.G.st === 'menu' ? 7 : app.G.st === 'end' ? [4, 5, 0, 6][Math.floor((app.G.camT = (app.G.camT || 0) + dt) / 7) % 4] : app.camMode;
+  let m = app.G.st === 'replay' ? app.G.rcam : app.G.st === 'menu' ? 7 : app.G.st === 'end' ? [4, 5, 0, 6][Math.floor((app.G.camT = (app.G.camT || 0) + dt) / 7) % 4] : app.camMode;
   if (m !== app.cs.m) {
     app.cs.m = m;
     app.snap = true;
@@ -198,6 +198,17 @@ export function camera(dt, t) {
     if (app.tr.inTunnel(p.hint, 14)) app.cam.position.set(q.x, q.y + 3.8, q.z);
     app.cam.lookAt(p.x + S * 14, p.y, p.z + C * 14);
     fov = 52;
+  } else if (m === 8) {
+    // teleobiettivo: dalla postazione TV, stretto sull'auto
+    const c = tvCam(p.s);
+    app.cam.position.copy(c.p);
+    app.cam.lookAt(vA.set(p.x, p.y + 0.55, p.z));
+    fov = cl(2 * Math.atan(2.5 / c.p.distanceTo(vA)) * 57.3, 3.5, 40);
+  } else if (m === 9) {
+    const a = t * 0.07;
+    app.cam.position.set(p.x - S * 26 + Math.sin(a) * 14, p.y + 34, p.z - C * 26 + Math.cos(a) * 14);
+    app.cam.lookAt(p.x + S * 6, p.y, p.z + C * 6);
+    fov = 36;
   } else {
     const c = tvCam(p.s);
     app.cam.position.copy(c.p);
@@ -214,7 +225,7 @@ export function camera(dt, t) {
   }
   app.cs.fov = app.snap ? fov : lerp(app.cs.fov, fov, Math.min(1, dt * 5));
   app.cam.fov = m >= 4 ? fov : app.cs.fov;
-  const pt = innerWidth < innerHeight;
+  const pt = !app.G.clipSize && innerWidth < innerHeight;
   if (pt && m !== 7) app.cam.fov = Math.min(84, 2 * Math.atan(Math.tan((app.cam.fov * Math.PI) / 360) * Math.min(1.75, 0.92 / app.cam.aspect)) * 57.2958);
   if (app.G.st === 'end' && innerWidth > 900) app.cam.setViewOffset(innerWidth, innerHeight, -215, 0, innerWidth, innerHeight);
   else if (pt && app.G.st !== 'menu' && app.G.st !== 'end') app.cam.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.1, innerWidth, innerHeight);
@@ -242,7 +253,7 @@ export function camera(dt, t) {
   app.G.ex = lerp(app.G.ex ?? 0.56, app.G.st === 'menu' ? 0.56 : 0.9, Math.min(1, dt * 2));
   app.R.toneMappingExposure = lerp(app.G.ex, 1.15, app.tun);
   app.env.dome.position.copy(app.cam.position);
-  app.fx.uniforms.k.value = m === 4 || m === 5 || m === 6 ? 0 : cl((sp - 14) / 80, 0, 1) * (m === 0 ? 0.085 : m === 2 ? 0.045 : 0.11);
+  app.fx.uniforms.k.value = m === 4 || m === 5 || m === 6 || m > 7 ? 0 : cl((sp - 14) / 80, 0, 1) * (m === 0 ? 0.085 : m === 2 ? 0.045 : 0.11);
   app.fx.uniforms.t.value = t % 7;
   app.fx.uniforms.hit.value = app.shake * 0.6;
 }

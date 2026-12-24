@@ -159,6 +159,6 @@ export function sound() {
     others: [o[0], o[1]],
     cut: p.shiftT > 0 || (app.G.st === 'grid' && app.G.lim > 0),
     lock: (app.G.lk = lerp(app.G.lk || 0, p.lock > 0.3 ? 1 : 0, 0.35)),
-    dist: app.camMode === 4 || mn || app.G.st === 'end' ? cp.distanceTo(app.view.root.position) : null,
+    dist: app.camMode === 4 || mn || app.G.st === 'end' || app.G.st === 'replay' ? cp.distanceTo(app.view.root.position) : null,
   });
 }

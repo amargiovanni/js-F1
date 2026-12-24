@@ -4,6 +4,7 @@
 
 ### 2026-12-24
 
+- Replay da regia TV (teleobiettivo, rallentatore, elicottero) e clip verticale dei 10 secondi migliori, registrata e salvata solo sul dispositivo.
 - Incidenti veri in modalità simulazione: ala che vola, sospensione piegata, forature, detriti, fumo, safety car con penalità, ritiri e riparazione ai box.
 - Sfide: bacio al guard rail a punti, settori viola e verdi con tempo ideale, prove a medaglie sulle 19 curve, nemesi che ricorda i sorpassi, ingegnere di pista sulle frenate, garage sbloccabile solo guidando.
 - Codice: `main.js` diviso in moduli, formattazione con Prettier, tipi JSDoc controllati in CI.

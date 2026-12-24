@@ -1,7 +1,22 @@
 // Logica di gioco pura: node --test test/logica.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newKiss, stepKiss, sectorIndex, newSectors, closeSector, idealLap, CORNERS, medal, UNLOCKS, unlocked, nemesisSkill, brakeAdvice } from '../public/js/logic.js';
+import {
+  newKiss,
+  stepKiss,
+  frameAt,
+  bestWindow,
+  sectorIndex,
+  newSectors,
+  closeSector,
+  idealLap,
+  CORNERS,
+  medal,
+  UNLOCKS,
+  unlocked,
+  nemesisSkill,
+  brakeAdvice,
+} from '../public/js/logic.js';
 
 const run = (k, o, n = 60) => {
   for (let i = 0; i < n; i++) stepKiss(k, { dt: 1 / 60, hit: 0, ...o });
@@ -60,4 +75,11 @@ test('ingegnere: dice di quanti metri sbaglia la frenata', () => {
   assert.equal(brakeAdvice(109, 100, 'Tabac'), 'Freni 9 metri dopo il riferimento a Tabac.');
   assert.equal(brakeAdvice(101, 100, 'Tabac'), null);
   assert.equal(brakeAdvice(92, 100, 'Rascasse', 'Duval'), 'Freni 8 metri prima di Duval alla Rascasse.');
+});
+test('replay: interpola tra i fotogrammi e sceglie la finestra migliore', () => {
+  const f = [{ t: 0 }, { t: 1 }, { t: 2 }];
+  assert.deepEqual(frameAt(f, 1.5), [1, 2, 0.5]);
+  assert.deepEqual(frameAt(f, 9), [1, 2, 1]);
+  assert.deepEqual(bestWindow([0, 0, 5, 5, 0, 0], 2), [2, 3]);
+  assert.deepEqual(bestWindow([1, 2], 10), [0, 1]);
 });

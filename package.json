@@ -17,7 +17,8 @@
     "test:formato": "prettier --check public/js test",
     "test:logica": "node --test test/logica.test.mjs test/danni.test.mjs",
     "test:sfide": "node test/sfide.cjs",
-    "test:incidenti": "node test/incidenti.cjs"
+    "test:incidenti": "node test/incidenti.cjs",
+    "test:replay": "node test/replay.cjs"
   },
   "devDependencies": {
     "@types/three": "0.170.0",

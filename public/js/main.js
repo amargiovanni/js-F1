@@ -24,6 +24,7 @@ import { applyGarage, paintGarage } from './garage.js';
 import { crashStep, debrisCount, hitRival } from './crash.js';
 import { paintCorners, pickCorner } from './corners.js';
 import { CORNERS } from './logic.js';
+import { clipFrame, closeClip, closeReplay, openReplay, record, recording, replayCamera, replayFrames, replaySlow, replayState, replayTick, startClip } from './replay.js';
 import { challengeStep, state as challenge } from './challenge.js';
 
 /** @type {(q: string) => NodeListOf<any>} */
@@ -150,7 +151,8 @@ export function tick(dt) {
       snd.launch();
     }
   } else if (app.G.st !== 'pause') $('lights').hidden = true;
-  if (app.G.st !== 'pause') {
+  if (app.G.st === 'replay') replayTick(dt);
+  else if (app.G.st !== 'pause') {
     const au = app.G.st === 'menu' || app.G.st === 'end' || app.G.auto;
     if (!au && !window.__g.hold) input(dt);
     app.acc = Math.min(app.acc + dt, 0.1);
@@ -194,6 +196,7 @@ export function tick(dt) {
     pose(app.T0, dt);
     effects(dt);
     crashStep(dt);
+    if (app.G.st === 'race' || app.G.st === 'grid') record(dt);
     runParts(dt);
     app.world.upd(app.T0);
   }
@@ -206,6 +209,7 @@ export function render() {
   probe.step();
   if (app.cockpit.g.visible) app.cockpit.reflect(app.R, app.scene, app.view.root);
   app.comp.render();
+  clipFrame();
 }
 export function loop(now) {
   requestAnimationFrame(loop);
@@ -216,7 +220,7 @@ export function loop(now) {
   tick(dt);
   render();
   if (app.G.st !== 'pause' && !document.hidden && raw < 400) {
-    app.frameT = lerp(app.frameT, raw, 0.04);
+    if (!app.G.clipSize) app.frameT = lerp(app.frameT, raw, 0.04);
     if (++app.fc > 150) {
       app.fc = 60;
       if (app.frameT > 25 && app.adaptive > 0.5) {
@@ -269,6 +273,12 @@ export function ui() {
       }),
   );
   $('mute').onclick = toggleMute;
+  $$('.replay').forEach((b) => (b.onclick = openReplay));
+  $('rcam').onclick = replayCamera;
+  $('rslow').onclick = replaySlow;
+  $('rclip').onclick = startClip;
+  $('rexit').onclick = closeReplay;
+  $('clipclose').onclick = closeClip;
   $('again').onclick = () => {
     snd.pause(false);
     start();
@@ -426,6 +436,12 @@ window.__g = {
   lapStep: (dt) => challengeStep(dt, 0),
   nemesis: () => challengeStep(1 / 60, 0),
   challenge,
+  openReplay,
+  closeReplay,
+  startClip,
+  replayFrames,
+  replayState,
+  recording,
   debrisCount,
   hitRival,
   get sc() {

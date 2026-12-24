@@ -2,6 +2,7 @@
 import { Pads } from './pad.js';
 import { $, cl, lerp, opt, snd, store, app } from './state.js';
 import { pitRepair } from './crash.js';
+import { closeClip, closeReplay, replayCamera, replaySlow } from './replay.js';
 import { pause, start, toast } from './race.js';
 
 // ------- comandi
@@ -22,6 +23,11 @@ addEventListener('keydown', (e) => {
     if (e.code === 'KeyQ' && !opt.auto) app.player.shift(-1);
   }
   if (e.code === 'KeyR' && app.G.st === 'end' && opt.mode === 'corner') start();
+  if (app.G.st === 'replay') {
+    if (e.code === 'Escape') $('clip').hidden ? closeReplay() : closeClip();
+    if (e.code === 'KeyC') replayCamera();
+    if (e.code === 'KeyV') replaySlow();
+  }
   if (e.code === 'KeyM') toggleMute();
   if (e.code === 'Escape' || e.code === 'KeyP') pause();
 });

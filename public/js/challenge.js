@@ -84,6 +84,7 @@ export function challengeStep(dt, d) {
   const k = C.kiss,
     had = k.score;
   stepKiss(k, { dt, gap: Math.max(gap, 0.02), speed: p.u, hit: app.G.impact || 0 });
+  app.G.kissScore = k.score;
   app.G.impact = 0;
   if (had > 300 && k.score === 0) toast('Toccato: bacio azzerato');
   brakes(dt);
