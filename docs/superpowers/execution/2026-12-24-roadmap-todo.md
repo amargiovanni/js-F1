@@ -61,5 +61,8 @@ PR #2 unita in `main` (`fee38bd`) con 13 job su 13; versione 1.0.0 pubblicata su
 - Avvio, segnalato dal proprietario su iPhone. Misura con CPU rallentata 4 volte, viewport 390×763: prima un blocco di 923 ms **dopo** la fine dichiarata del caricamento; dopo la correzione nessun blocco oltre 250 ms in quella fase, durata totale circa uguale (3,1 → 3,0 s). Resta un blocco di circa 0,8 s mentre si costruiscono i palazzi, con l'animazione in movimento. Su iPhone vero: **non verificato**.
 - Suite completa sul ramo `fix/data-retention-without-cron`: 18 comandi (con `test:avvio`), tutti con uscita 0. Il controllo dei tipi era fallito sul primo commit del ramo ed è stato corretto nel successivo.
 
+## Rilascio 1.0.1 (2026-12-24)
+PR #3 unita (`c94bba5`) con 14 job su 14; tag e release `v1.0.1`; Worker versione `d7368d57`. Sul sito: gioco avviato in Chromium senza errori e senza altri host; fantasma creato, riletto, non cancellabile da un altro identificativo, poi cancellato; pagina e immagine di anteprima servite agli user agent di Facebook, X, LinkedIn, WhatsApp, Slack, Telegram e Discord. Non verificato: la resa dell'anteprima dentro le app.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.
