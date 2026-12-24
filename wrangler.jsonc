@@ -6,7 +6,7 @@
   "preview_urls": false,
   "routes": [{ "pattern": "monaco.margio.uk", "custom_domain": true }],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "js-f1", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "js-f1", "database_id": "c46c12da-fcd7-4226-a7ff-20728085bc78", "migrations_dir": "migrations" }],
   "ratelimits": [
     { "name": "RL", "namespace_id": "2401", "simple": { "limit": 30, "period": 60 } },
     { "name": "RL_READ", "namespace_id": "2402", "simple": { "limit": 120, "period": 60 } },
