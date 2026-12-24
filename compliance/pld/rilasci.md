@@ -4,5 +4,6 @@
 |---|---|---|---|---|
 | 1.0.0 | vedi [esecuzione](../../docs/superpowers/execution/2026-12-24-roadmap-todo.md) | monaco.margio.uk | chiunque, gratis | nessun periodo promesso |
 | 1.0.1 | 2026-12-24 | monaco.margio.uk | chiunque, gratis | nessun periodo promesso |
+| 1.0.2 | non ancora pubblicata | — | — | — |
 
 Uso sicuro: gioco al browser; contiene luci lampeggianti minime e movimento continuo di camera. Non va usato guidando.

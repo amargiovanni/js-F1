@@ -13,7 +13,7 @@
 - Le prove sulle curve durano circa 8-14 secondi, non 15.
 - La sfida del giorno non varia il meteo (la pioggia non era nell'ambito).
 - L'halo nell'abitacolo non è cambiato: rifatti mani, braccia, volante e specchi.
-- L'informativa e il codice della parte online sono stati scritti senza una revisione umana.
+- L'informativa e il codice della parte online sono stati scritti senza una revisione umana. Aggiornamento del 2026-12-24: il titolare ha accettato l'informativa.
 - La spec non nominava il cron di cancellazione e i tetti al database: aggiunti.
 
 ## Migrazione e rollback (D1 locale, `wrangler` 4.177.0)
@@ -63,6 +63,9 @@ PR #2 unita in `main` (`fee38bd`) con 13 job su 13; versione 1.0.0 pubblicata su
 
 ## Rilascio 1.0.1 (2026-12-24)
 PR #3 unita (`c94bba5`) con 14 job su 14; tag e release `v1.0.1`; Worker versione `d7368d57`. Sul sito: gioco avviato in Chromium senza errori e senza altri host; fantasma creato, riletto, non cancellabile da un altro identificativo, poi cancellato; pagina e immagine di anteprima servite agli user agent di Facebook, X, LinkedIn, WhatsApp, Slack, Telegram e Discord. Non verificato: la resa dell'anteprima dentro le app.
+
+## Licenza (1.0.2, 2026-12-24)
+Il titolare ha chiesto la MIT se compatibile. Controllati i materiali in CREDITS.md: MIT, CC0, CC BY 4.0, OFL 1.1 e ODbL convivono con codice MIT perché restano separati e con la propria licenza. Le licenze di f1-circuits e Terrain Tiles sono state lette alla fonte il 2026-12-24; le altre sono quelle già annotate nei crediti, non rilette.
 
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.
