@@ -94,3 +94,14 @@ test('online: giorno, curva del giorno, settimana e serie', () => {
   assert.equal(streak(['2026-12-23', '2026-12-22'], '2026-12-24'), 2);
   assert.equal(streak(['2026-12-20'], '2026-12-24'), 0);
 });
+
+test('licenza MIT e attribuzioni dovute, nel repository e nel gioco', async () => {
+  const { readFile } = await import('node:fs/promises'),
+    read = (f) => readFile(new URL('../' + f, import.meta.url), 'utf8'),
+    [licence, page, credits] = await Promise.all(['LICENSE', 'public/index.html', 'CREDITS.md'].map(read));
+  assert.match(licence, /^MIT License/);
+  for (const name of ['OpenStreetMap', 'EU-DEM', 'The_3D_Dude', 'evolveduk', 'Rocketbox', 'f1-circuits']) {
+    assert.ok(page.includes(name), `gioco: ${name}`);
+    assert.ok(credits.includes(name), `crediti: ${name}`);
+  }
+});

@@ -1,12 +1,16 @@
-// rende con OfflineAudioContext lo stesso codice audio del gioco, con telemetria simulata
+// Audio: rende con OfflineAudioContext lo stesso codice del gioco, con telemetria simulata.
+// node test/audio.cjs [file.s16] salva anche il suono, 44100 Hz a 16 bit mono
 const { chromium } = require('playwright'),
-  fs = require('fs');
+  fs = require('fs'),
+  path = require('path'),
+  { check } = require('./lib.cjs');
 const D = path.join(__dirname, '../public');
 (async () => {
   const b = await chromium.launch(),
-    p = await b.newPage();
+    p = await b.newPage(),
+    errors = [];
   p.on('console', (m) => console.log(m.text()));
-  p.on('pageerror', (e) => console.log('ERR', e.message));
+  p.on('pageerror', (e) => errors.push(e.message));
   await p.route('**/*', (r) => {
     const u = new URL(r.request().url()),
       f = D + u.pathname;
@@ -17,7 +21,7 @@ const D = path.join(__dirname, '../public');
         : r.fulfill({ status: 404 });
   });
   await p.goto('http://game.test/');
-  const s = await p.evaluate(async () => {
+  const { bank, seconds, pcm } = await p.evaluate(async () => {
     const { Sound } = await import('/js/audio.js'),
       SR = 44100,
       T = 14,
@@ -30,7 +34,7 @@ const D = path.join(__dirname, '../public');
     await s.load();
     s.start();
     for (let i = 0; i < 100 && !s.buf; i++) await new Promise((r) => setTimeout(r, 50));
-    console.log('banca', !!s.buf);
+    const bank = !!s.buf;
     let rpm = 4200,
       g = 1,
       v = 5,
@@ -86,14 +90,21 @@ const D = path.join(__dirname, '../public');
         e += L[i] * L[i];
         m = Math.max(m, Math.abs(L[i]));
       }
-      R.push((10 * Math.log10(e / SR + 1e-9)).toFixed(0) + '/' + m.toFixed(2));
+      R.push({ db: Math.round(10 * Math.log10(e / SR + 1e-9)), peak: m });
     }
-    console.log('dB/picco al secondo', R.join(' '));
     let q = '';
     const B = new Uint8Array(n.buffer);
     for (let i = 0; i < B.length; i += 32768) q += String.fromCharCode(...B.subarray(i, i + 32768));
-    return btoa(q);
+    return { bank, seconds: R, pcm: btoa(q) };
   });
-  fs.writeFileSync('g.s16', Buffer.from(s, 'base64'));
+  console.log('dB/picco al secondo', seconds.map((s) => s.db + '/' + s.peak.toFixed(2)).join(' '));
+  check(bank, 'i suoni si caricano');
+  check(seconds.length === 14 && seconds.every((s) => s.db > -60), 'il motore si sente in ogni secondo');
+  check(
+    seconds.every((s) => Number.isFinite(s.db) && s.peak <= 1),
+    'nessun campione fuori scala',
+  );
+  check(!errors.length, `nessun errore ${errors[0] || ''}`);
+  if (process.argv[2]) fs.writeFileSync(process.argv[2], Buffer.from(pcm, 'base64'));
   await b.close();
 })();

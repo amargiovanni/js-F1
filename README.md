@@ -124,7 +124,7 @@ npm run test:logica      # regole, danni, server e migrazioni
 npm run test:fisica      # giri di riferimento
 npm run test:muri        # fuzz contro i muri
 # in Chromium:
-for t in gara geometria touch gamepad retro abitacolo sfide incidenti replay online accessibilita regressioni avvio; do npm run test:$t; done
+for t in gara geometria touch gamepad retro abitacolo sfide incidenti replay online accessibilita regressioni avvio audio; do npm run test:$t; done
 ```
 
 ### Deploy su Cloudflare
@@ -149,7 +149,9 @@ npx wrangler deploy
 
 Cosa arriva dopo è in [TODO.md](TODO.md); le modifiche in [CHANGELOG.md](CHANGELOG.md).
 
-## Crediti
+## Licenza e crediti
+
+Codice sotto [licenza MIT](LICENSE). Mappa, modelli, suoni e caratteri mantengono la propria licenza.
 
 Dati di mappa © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL). Auto: [F1 2022 concept car](https://sketchfab.com/3d-models/47bd9f66d55141958e09b7c75edfdab4) di The_3D_Dude, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), modificata. Elenco completo di materiali e licenze in [CREDITS.md](CREDITS.md).
 

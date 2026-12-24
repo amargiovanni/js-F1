@@ -22,7 +22,8 @@
     "test:online": "node test/online.cjs",
     "test:accessibilita": "node test/accessibilita.cjs",
     "test:regressioni": "node test/regressioni.cjs",
-    "test:avvio": "node test/avvio.cjs"
+    "test:avvio": "node test/avvio.cjs",
+    "test:audio": "node test/audio.cjs"
   },
   "devDependencies": {
     "@types/three": "0.170.0",
@@ -33,5 +34,6 @@
     "typescript": "5.9.3",
     "wrangler": "4.177.0"
   },
-  "version": "1.0.1"
+  "version": "1.0.2",
+  "license": "MIT"
 }
