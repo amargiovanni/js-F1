@@ -67,5 +67,13 @@ PR #3 unita (`c94bba5`) con 14 job su 14; tag e release `v1.0.1`; Worker version
 ## Licenza (1.0.2, 2026-12-24)
 Il titolare ha chiesto la MIT se compatibile. Controllati i materiali in CREDITS.md: MIT, CC0, CC BY 4.0, OFL 1.1 e ODbL convivono con codice MIT perché restano separati e con la propria licenza. Le licenze di f1-circuits e Terrain Tiles sono state lette alla fonte il 2026-12-24; le altre sono quelle già annotate nei crediti, non rilette.
 
+## Rilascio 1.0.2 (2026-12-24)
+Con il sì del proprietario: PR #5 unita (`2cd17c5`) con 15 job su 15; tag e release `v1.0.2`; Worker versione `55ea23cc`. `node --test` sull'intera cartella: 47 su 47. Sul sito: gara avviata in Chromium senza errori e senza altri host, informativa senza «bozza», crediti completi, immagine social 200, API senza identificativo 401.
+
+## Rilascio 1.0.3 (2026-12-24)
+- Individuato il materiale che generava i pixel non validi, rimasto ignoto nella 1.0.1: la vernice delle auto. L'ombreggiatura (`mk.r`) veniva estrapolata oltre 1 sui triangoli visti di taglio e la mappa dei riflessi moltiplicava il pixel guasto. Valore limitato e filtro in `guardReflections`; nella scena del traguardo, in locale, i pixel non validi passano da migliaia a zero.
+- PR #7 unita (`734958f`) con 15 job su 15; 19 comandi `test:*` su 19 in locale; tag e release `v1.0.3`.
+- Primo deploy automatico dalla release (`.github/workflows/deploy.yml`): riuscito, nessuna migrazione da applicare, Worker versione `0c92de67`. Sul sito: i 28 file JavaScript coincidono con il repository, gioco avviato in Chromium senza errori e senza altri host. La scena del traguardo **non** è stata ripetuta sul sito.
+
 ## Non verificato
 Dispositivi veri, audio e voce a orecchio, condivisione della clip dal telefono, gamepad sui riquadri nuovi (solo simulato), prestazioni, lettore di schermo.
