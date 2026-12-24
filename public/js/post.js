@@ -123,10 +123,15 @@ export const probe = {
     this.first = false;
   },
 };
+/** Aggiorna la barra e lascia alla pagina il tempo di disegnarla. */
 export const step = async (p, m) => {
-  $('bar').style.width = p * 100 + '%';
+  $('bar').style.transform = `scaleX(${p})`;
   $('msg').textContent = m;
-  await new Promise((r) => setTimeout(r, 12));
+  // in una scheda nascosta requestAnimationFrame non arriva: si prosegue lo stesso
+  await new Promise((r) => {
+    requestAnimationFrame(() => setTimeout(r, 0));
+    setTimeout(r, 60);
+  });
 };
 export function quality() {
   const q = Q[opt.q];

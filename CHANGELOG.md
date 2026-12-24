@@ -6,6 +6,7 @@
 - Chi arriva sul sito in `http` passa subito a `https`.
 - Anteprima dei link sui social: immagine 1200×630 generata dal gioco (`tools/social.cjs`), titolo e descrizione.
 - Corretto: un pixel non valido poteva annerire mezzo schermo attraverso il bloom.
+- Avvio: la schermata iniziale restava ferma a lungo su «Pronti» (segnalato da iPhone). Shader e immagini si preparano a piccoli passi, la barra mostra l'avanzamento vero e si muove sempre, e la schermata sparisce solo a gioco disegnato.
 
 ## [1.0.0] - 2026-12-24
 
